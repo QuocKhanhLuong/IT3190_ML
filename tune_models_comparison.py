@@ -5,10 +5,13 @@ Tunes Logistic Regression (C, L1/L2) and Decision Tree (max_depth, min_samples_l
 ccp_alpha pruning) under the exact same 5-fold Stratified CV protocol as Random Forest
 across both feature settings (Admission-only and Semester-1 early warning).
 
+Supports optional integration with Step 1 engineered Semester-1 ratio features via
+`--fe-mode {none,core,extended}` without altering the default raw-feature baseline.
+
 Usage:
-    python tune_models_comparison.py --quick
     python tune_models_comparison.py --cv 5 --output-dir artifacts
-    python tune_models_comparison.py --data data/dataset.csv --output-dir artifacts
+    python tune_models_comparison.py --fe-mode core --cv 5 --output-dir artifacts/step2_fe_core
+    python tune_models_comparison.py --fe-mode extended --cv 5 --output-dir artifacts/step2_fe_extended
 """
 
 from __future__ import annotations
@@ -161,12 +164,18 @@ def tune_decision_tree(
     return search
 
 
-def save_untuned_vs_tuned_plot(cv_df: pd.DataFrame, path: Path) -> None:
+def save_untuned_vs_tuned_plot(
+    cv_df: pd.DataFrame,
+    path: Path,
+    feature_sets: Dict[str, List[str]],
+    fe_mode: str = "none",
+) -> None:
     models = ["LogisticRegression", "DecisionTree", "RandomForest"]
     settings = ["admission", "semester1"]
+    fe_tag = "" if fe_mode == "none" else f", +{fe_mode} FE"
     titles = {
-        "admission": "Admission-only (24 features)",
-        "semester1": "Semester-1 Early Warning (30 features)",
+        "admission": f"Admission-only ({len(feature_sets['admission'])} features)",
+        "semester1": f"Semester-1 Early Warning ({len(feature_sets['semester1'])} features{fe_tag})",
     }
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 5), sharey=True)
@@ -212,10 +221,25 @@ def run(args: argparse.Namespace) -> None:
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    df, source = load_dataset(args.data)
-    print(f"Loaded dataset from: {source} | shape={df.shape}")
+    df_raw, source = load_dataset(args.data)
+    print(f"Loaded dataset from: {source} | shape={df_raw.shape}")
 
-    feature_sets = get_feature_sets(df)
+    # Build base feature lists BEFORE adding sem1_* columns to avoid leaking into admission
+    feature_sets = get_feature_sets(df_raw)
+    if args.fe_mode != "none":
+        from experiments_step1_fe_imbalance import (
+            CORE_FE_COLS,
+            EXTENDED_FE_COLS,
+            add_semester1_features,
+        )
+
+        df = add_semester1_features(df_raw)
+        extra_cols = CORE_FE_COLS if args.fe_mode == "core" else EXTENDED_FE_COLS
+        feature_sets["semester1"] = feature_sets["semester1"] + list(extra_cols)
+        print(f"Applied Step-1 feature engineering ({args.fe_mode}): +{len(extra_cols)} Semester-1 features -> {extra_cols}")
+    else:
+        df = df_raw
+
     X_all = df.drop(columns=[TARGET_COL])
     y_all = df[TARGET_COL]
 
@@ -233,10 +257,10 @@ def run(args: argparse.Namespace) -> None:
 
     cv_rows = []
     test_rows = []
-    best_params_summary: Dict[str, Dict[str, dict]] = {}
+    best_params_summary: Dict[str, Dict[str, dict]] = {"fe_mode": args.fe_mode}
 
     for setting, features in feature_sets.items():
-        print(f"\n================ {setting.upper()} ({len(features)} features) ================")
+        print(f"\n================ {setting.upper()} ({len(features)} features | fe_mode={args.fe_mode}) ================")
         best_params_summary[setting] = {}
 
         # 1) Untuned baselines under the exact same CV protocol
@@ -245,7 +269,9 @@ def run(args: argparse.Namespace) -> None:
             cv_metrics = evaluate_cv(pipe, X_train, y_train, features, cv_splits=args.cv)
             cv_rows.append(
                 {
+                    "fe_mode": args.fe_mode,
                     "feature_setting": setting,
+                    "num_features": len(features),
                     "model": name,
                     "stage": "untuned",
                     **cv_metrics,
@@ -275,7 +301,9 @@ def run(args: argparse.Namespace) -> None:
             )
             cv_rows.append(
                 {
+                    "fe_mode": args.fe_mode,
                     "feature_setting": setting,
+                    "num_features": len(features),
                     "model": name,
                     "stage": "tuned",
                     **cv_metrics,
@@ -287,7 +315,9 @@ def run(args: argparse.Namespace) -> None:
             )
             test_rows.append(
                 {
+                    "fe_mode": args.fe_mode,
                     "feature_setting": setting,
+                    "num_features": len(features),
                     "model": name,
                     "best_cv_macro_f1": float(search.best_score_),
                     **test_metrics,
@@ -295,6 +325,7 @@ def run(args: argparse.Namespace) -> None:
                 }
             )
             best_params_summary[setting][name] = {
+                "num_features": len(features),
                 "best_cv_macro_f1": float(search.best_score_),
                 "best_params": best_params,
                 "test_metrics": test_metrics,
@@ -313,13 +344,18 @@ def run(args: argparse.Namespace) -> None:
     test_df.to_csv(output_dir / "model_comparison_tuned_test.csv", index=False)
     with open(output_dir / "best_hyperparameters_all_models.json", "w", encoding="utf-8") as f:
         json.dump(best_params_summary, f, indent=2, ensure_ascii=False)
-    save_untuned_vs_tuned_plot(cv_df, output_dir / "model_comparison_tuned.png")
+    save_untuned_vs_tuned_plot(
+        cv_df,
+        output_dir / "model_comparison_tuned.png",
+        feature_sets=feature_sets,
+        fe_mode=args.fe_mode,
+    )
 
     print("\n=== 5-Fold CV Comparison (Untuned vs. Tuned) ===")
-    print(cv_df[["feature_setting", "stage", "model", "cv_accuracy_mean", "cv_balanced_accuracy_mean", "cv_macro_f1_mean", "cv_dropout_recall_mean"]].to_string(index=False))
+    print(cv_df[["feature_setting", "num_features", "stage", "model", "cv_accuracy_mean", "cv_balanced_accuracy_mean", "cv_macro_f1_mean", "cv_dropout_recall_mean"]].to_string(index=False))
 
     print("\n=== Hold-out Test Comparison (Tuned Models) ===")
-    print(test_df[["feature_setting", "model", "best_cv_macro_f1", "accuracy", "balanced_accuracy", "macro_f1", "recall_dropout", "f1_dropout", "f1_enrolled"]].to_string(index=False))
+    print(test_df[["feature_setting", "num_features", "model", "best_cv_macro_f1", "accuracy", "balanced_accuracy", "macro_f1", "recall_dropout", "f1_dropout", "f1_enrolled"]].to_string(index=False))
 
     print(f"\nSaved Task 2 artifacts to: {output_dir.resolve()}")
 
@@ -328,6 +364,13 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=str, default=None, help="Optional path to local dataset CSV.")
     parser.add_argument("--output-dir", type=str, default="artifacts")
+    parser.add_argument(
+        "--fe-mode",
+        type=str,
+        choices=["none", "core", "extended"],
+        default="none",
+        help="Optional Step-1 Semester-1 feature engineering: none (30 raw), core (+2 ratios), extended (+5 ratios).",
+    )
     parser.add_argument("--test-size", type=float, default=0.20)
     parser.add_argument("--cv", type=int, default=5)
     parser.add_argument("--rf-n-iter", type=int, default=24)
