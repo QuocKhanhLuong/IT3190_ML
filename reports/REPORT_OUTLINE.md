@@ -121,7 +121,7 @@ Nhóm khóa hai ngưỡng trước khi đánh giá trên tập kiểm tra. Từ 
 
 Recall tăng 12,32 điểm phần trăm và đạt khoảng mục tiêu 75–80% của đề tài, còn thấp hơn mốc 80% khoảng 0,07 điểm phần trăm. Precision giảm 5,96 điểm phần trăm. Trong 74 cảnh báo bổ sung có 35 trường hợp bỏ học thật. Việc điều chỉnh phù hợp khi nhóm hỗ trợ có thể xem xét thêm hồ sơ để giảm bỏ sót. Nếu ưu tiên mức cân bằng giữa ba lớp, Macro-F1 của cách dự đoán gốc cao hơn.
 
-Để đo riêng tác động của ngưỡng, hai dòng kết quả sử dụng cùng một mô hình và cùng tập kiểm tra. Mốc so sánh là Random Forest 30 biến với trọng số balanced ở mục 4.2 của báo cáo cuối kỳ. Bản UCI ghi “Marital Status” khác chữ hoa với “Marital status” trong danh sách biến phân loại, nên pipeline của nhóm xử lý trường này như một biến số. Cần giữ nguyên cách xử lý khi tái lập phép so sánh. Báo cáo tiến độ ghi 69,01%. Chưa xác định được nguyên nhân chênh lệch giữa hai lần chạy. Phép so sánh trong bảng sử dụng cùng mô hình, xác suất và tập kiểm tra để đo riêng tác động của ngưỡng.
+Để đo riêng tác động của ngưỡng, hai dòng kết quả sử dụng cùng một mô hình và cùng tập kiểm tra. Mốc so sánh là Random Forest 30 biến với trọng số balanced ở mục 4.2 của báo cáo cuối kỳ. Bản UCI ghi “Marital Status” khác chữ hoa với “Marital status” trong danh sách biến phân loại, nên pipeline của nhóm xử lý trường này như một biến số. Cần giữ nguyên cách xử lý khi tái lập phép so sánh.
 
 ![Ma trận nhầm lẫn với hàng là lớp thực tế và cột là lớp dự đoán](step3/confusion_matrices.png)
 
