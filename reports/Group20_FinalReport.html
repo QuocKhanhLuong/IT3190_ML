@@ -312,55 +312,17 @@
       border-left-color: #16a34a;
     }
 
-    /* Highlighted placeholder boxes for pending teammate sections */
-    .placeholder-box {
-      background: #fffbeb;
-      border: 2px dashed #d97706;
-      border-radius: 6px;
-      padding: 10px 12px;
-      margin: 8px 0 12px 0;
-      break-inside: avoid;
-      page-break-inside: avoid;
+    table.comparison th, table.comparison td { padding: 2.5px 5px; line-height: 1.31; }
+    table.comparison code { font-size: 8.1pt; }
+    .demo-shot img { max-height: none; width: 100%; }
+    @media print {
+      .demo-shot img { height: 251px; object-fit: cover; object-position: 50% 83%; }
     }
-    .placeholder-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      padding-bottom: 4px;
-      border-bottom: 1px dashed #fcd34d;
+    @page {
+      @bottom-left { content: "IT3190   /   NHÓM 20"; color: #64748b; font: 8pt "Segoe UI"; }
+      @bottom-right { content: counter(page) "  /  " counter(pages); color: #64748b; font: 8pt "Segoe UI"; }
     }
-    .placeholder-badge {
-      display: inline-block;
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #f59e0b;
-      font-size: 8.2pt;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 4px;
-      text-transform: uppercase;
-    }
-    .placeholder-owner {
-      font-size: 8.4pt;
-      font-weight: 700;
-      color: #b45309;
-    }
-    .placeholder-box p, .placeholder-box li {
-      font-size: 8.8pt;
-      color: #78350f;
-    }
-    .placeholder-img-slot {
-      border: 1.5px dashed #f59e0b;
-      background: #ffffff;
-      border-radius: 4px;
-      padding: 14px 10px;
-      text-align: center;
-      color: #b45309;
-      font-size: 8.6pt;
-      font-weight: 600;
-      margin-top: 6px;
-    }
+    @page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
 
     .badge {
       display: inline-block;
@@ -391,7 +353,7 @@
 
     <div class="report-title-main">
       <div class="doc-kind">Báo cáo Bài tập lớn Cuối kỳ — Nhóm 20 (Group 20)</div>
-      <h1>HỆ THỐNG CẢNH BÁO SỚM VỀ NGUY CƠ HỌC SINH BỎ HỌC</h1>
+      <h1>HỆ THỐNG CẢNH BÁO SỚM<br>NGUY CƠ SINH VIÊN BỎ HỌC</h1>
       <div class="subtitle">(Early Warning System for Student Dropout and Academic Success Prediction)</div>
     </div>
 
@@ -443,7 +405,7 @@
         Đề tài xây dựng một quy trình Học máy cổ điển hoàn chỉnh (<em>reproducible scikit-learn pipeline</em>) nhằm dự đoán sớm nguy cơ bỏ học của sinh viên đại học dưới dạng công cụ hỗ trợ ra quyết định cho cố vấn học tập. Toàn bộ thực nghiệm được thiết kế theo <strong>02 kịch bản chống rò rỉ dữ liệu</strong>: <code>Admission-only</code> (24 đặc trưng lúc nhập học) và <code>Semester-1 Early Warning</code> (30 đặc trưng có kết quả Học kỳ 1, loại bỏ hoàn toàn biến Học kỳ 2).
       </p>
       <p>
-        Trong giai đoạn cuối kỳ, nhóm đã mở rộng từ nền tảng Báo cáo tiến độ với: (1) <strong>Feature Engineering học vụ HK1 &amp; Xử lý mất cân bằng lớp</strong> (<code>sem1_pass_rate</code>, <code>sem1_eval_rate</code>, SMOTE vs. Class Weight), (2) <strong>Tinh chỉnh siêu tham số toàn diện &amp; đối sánh công bằng</strong> cho cả Logistic Regression, Decision Tree và Random Forest trên cùng giao thức 5-fold Stratified CV, (3) <strong>Tối ưu ngưỡng cảnh báo Dropout &amp; Phân tích lỗi</strong> <em>[đang cập nhật từ Mục 3]</em>, và (4) <strong>Ứng dụng web Streamlit</strong> phục vụ dự đoán đơn lẻ, hàng loạt và phân tầng rủi ro.
+        Trong giai đoạn cuối kỳ, nhóm đã mở rộng từ nền tảng Báo cáo tiến độ với: (1) <strong>Feature Engineering học vụ HK1 &amp; Xử lý mất cân bằng lớp</strong> (<code>sem1_pass_rate</code>, <code>sem1_eval_rate</code>, SMOTE vs. Class Weight), (2) <strong>Tinh chỉnh siêu tham số toàn diện &amp; đối sánh công bằng</strong> cho cả Logistic Regression, Decision Tree và Random Forest trên cùng giao thức 5-fold Stratified CV, (3) <strong>Tối ưu ngưỡng cảnh báo Dropout &amp; Phân tích lỗi</strong> với Recall đạt 79,93% trên tập kiểm tra, và (4) <strong>Ứng dụng web Streamlit</strong> phục vụ dự đoán đơn lẻ, hàng loạt và phân tầng rủi ro.
       </p>
       <div class="kpi-grid">
         <div class="kpi-card">
@@ -606,8 +568,8 @@
   </table>
 
   <ul>
-    <li><strong>Xử lý 18 cột mã định danh phân loại (Categorical):</strong> Dù được lưu dưới dạng số nguyên (ví dụ <code>Course</code>, <code>Application mode</code>, <code>Marital status</code>, nghề nghiệp/trình độ phụ huynh), các mã này mang tính danh nghĩa (<em>nominal</em>), không có quan hệ thứ tự số học. Nhóm điền khuyết dự phòng bằng <code>SimpleImputer(strategy="most_frequent")</code> và mã hóa bằng <code>OneHotEncoder(handle_unknown="ignore")</code>.</li>
-    <li><strong>Xử lý các cột biến số (Numerical):</strong> Bao gồm điểm xét tuyển, điểm HK1, số học phần đăng ký/đạt, chỉ số vĩ mô và các biến tỷ lệ tạo mới; được điền khuyết bằng <code>SimpleImputer(strategy="median")</code> và chuẩn hóa về phân phối chuẩn <code>StandardScaler()</code> (giúp Logistic Regression hội tụ ổn định).</li>
+    <li><strong>Mã hóa biến phân loại.</strong> Trên dữ liệu UCI, 16 tên cột khớp danh sách phân loại, gồm <code>Course</code> và <code>Application mode</code>. Nhóm dùng <code>SimpleImputer</code> với giá trị phổ biến nhất và <code>OneHotEncoder</code> bỏ qua mã lạ. Tên <code>Marital Status</code> khác chữ hoa với <code>Marital status</code> trong mã nguồn nên biến này đi qua nhánh số. Đây là hạn chế cần lưu ý khi tái lập kết quả.</li>
+    <li><strong>Xử lý các cột biến số (Numerical):</strong> Bao gồm điểm xét tuyển, điểm HK1, số học phần đăng ký/đạt, chỉ số vĩ mô và các biến tỷ lệ tạo mới; được điền khuyết bằng <code>SimpleImputer(strategy="median")</code> và chuẩn hóa theo trung bình và độ lệch chuẩn bằng <code>StandardScaler()</code> (giúp Logistic Regression hội tụ ổn định).</li>
     <li><strong>Đóng gói Pipeline chống rò rỉ:</strong> Toàn bộ bước tiền xử lý được đóng gói trong <code>ColumnTransformer</code> và <code>Pipeline</code> của <code>scikit-learn</code>, chỉ <code>fit</code> duy nhất trên các fold huấn luyện và tái sử dụng nguyên vẹn khi suy diễn trên tập Test và ứng dụng Streamlit.</li>
   </ul>
 
@@ -787,11 +749,11 @@
 
   <div class="two-col">
     <div class="fig-box">
-      <img src="../artifacts/model_comparison_cv.png" alt="So sánh CV cơ sở">
+      <img src="figures/model_comparison_cv.png" alt="So sánh CV cơ sở">
       <div class="fig-caption">Hình 4.1: So sánh 5-fold CV Macro-F1 của các mô hình cơ sở ở 2 kịch bản.</div>
     </div>
     <div class="fig-box">
-      <img src="../artifacts/confusion_matrix_semester1.png" alt="Ma trận nhầm lẫn Semester-1">
+      <img src="figures/confusion_matrix_semester1.png" alt="Ma trận nhầm lẫn Semester-1">
       <div class="fig-caption">Hình 4.2: Ma trận nhầm lẫn trên tập Test (Random Forest Semester-1 gốc).</div>
     </div>
   </div>
@@ -1022,11 +984,11 @@
 
   <div class="two-col">
     <div class="fig-box">
-      <img src="../artifacts/step1/fe_ablation_cv.png" alt="FE Ablation CV">
+      <img src="figures/step1_fe_ablation_cv.png" alt="FE Ablation CV">
       <div class="fig-caption">Hình 4.3: Ảnh hưởng của các nhóm đặc trưng tỷ lệ HK1 trên 5-fold CV.</div>
     </div>
     <div class="fig-box">
-      <img src="../artifacts/step1/holdout_before_after.png" alt="Holdout Before After">
+      <img src="figures/step1_holdout_before_after.png" alt="Holdout Before After">
       <div class="fig-caption">Hình 4.4: Hiệu năng Hold-out Test trước và sau Feature Engineering + xử lý mất cân bằng.</div>
     </div>
   </div>
@@ -1040,7 +1002,7 @@
     Để loại bỏ thiên lệch so sánh ở Báo cáo tiến độ, nhóm thực hiện tinh chỉnh siêu tham số đầy đủ cho cả <strong>Logistic Regression</strong> (24 cấu hình), <strong>Decision Tree</strong> (48 cấu hình, gồm cắt tỉa <code>ccp_alpha</code>) và <strong>Random Forest</strong> (24 cấu hình) trên cùng giao thức 5-fold Stratified CV ở cả hai kịch bản: trước hết trên <strong>bộ đặc trưng gốc (24 / 30 biến)</strong>, sau đó kiểm chứng thêm khi <strong>đồng bộ +2 biến tỷ lệ HK1 cốt lõi từ Mục 1</strong> (<code>--fe-mode core</code>, 32 biến).
   </p>
 
-  <table class="data-table">
+  <table class="data-table comparison">
     <thead>
       <tr>
         <th class="left">Kịch bản</th>
@@ -1113,7 +1075,7 @@
     </tbody>
   </table>
 
-  <table class="data-table">
+  <table class="data-table comparison">
     <thead>
       <tr>
         <th class="left">Đồng bộ Mục 1 (<code>--fe-mode core</code>: 32 biến HK1)</th>
@@ -1162,11 +1124,11 @@
 
   <div class="two-col">
     <div class="fig-box">
-      <img src="../artifacts/model_comparison_tuned.png" alt="So sánh Tuned bộ gốc">
+      <img src="figures/model_comparison_tuned.png" alt="So sánh Tuned bộ gốc">
       <div class="fig-caption">Hình 4.5: Đối sánh Untuned vs. Tuned trên tập đặc trưng gốc (24 / 30 biến).</div>
     </div>
     <div class="fig-box">
-      <img src="../artifacts/step2_fe_core/model_comparison_tuned.png" alt="So sánh Tuned + FE cốt lõi">
+      <img src="figures/step2_fe_core_model_comparison_tuned.png" alt="So sánh Tuned + FE cốt lõi">
       <div class="fig-caption">Hình 4.6: Đối sánh khi đồng bộ +2 biến tỷ lệ HK1 từ Mục 1 (<code>--fe-mode core</code>, 32 biến).</div>
     </div>
   </div>
@@ -1177,65 +1139,59 @@
     <li><strong>Vai trò của ràng buộc độ sâu và cắt tỉa trên Decision Tree:</strong> Tinh chỉnh <code>max_depth</code> (6–16), <code>min_samples_leaf</code> và <code>ccp_alpha</code> (0,001 ở kịch bản Admission-only) giúp Decision Tree cải thiện CV Macro-F1 thêm +0,017 đến +0,026 và giảm dao động giữa các fold, nhưng một cây đơn vẫn thấp hơn Random Forest khoảng <strong>0,04–0,05 Macro-F1</strong> do khả năng tổng quát hạn chế hơn phương pháp tập hợp.</li>
   </ul>
 
-  <h3>4.4. Kết quả Mục 3 — Tối ưu ngưỡng cảnh báo (Threshold Tuning) &amp; Phân tích lỗi</h3>
-  <div class="placeholder-box">
-    <div class="placeholder-header">
-      <span class="placeholder-badge">Chờ cập nhật số liệu từ Mục 3</span>
-      <span class="placeholder-owner">Phụ trách: Quốc Khánh, Hoàng Minh</span>
-    </div>
-    <p>
-      <strong>Nội dung cần điền sau khi hoàn tất Mục 3:</strong> Kết quả phân tích đường cong <em>Precision–Recall</em> của lớp <code>Dropout</code> trên xác suất Cross-Validation của tập Train và lựa chọn ngưỡng cảnh báo &tau;<sup>*</sup> (thay cho ngưỡng <code>argmax</code> mặc định) nhằm đưa <strong>Dropout Recall lên &ge; 75–80%</strong>.
-    </p>
-    <table class="data-table" style="margin-top: 6px; margin-bottom: 6px;">
-      <thead>
-        <tr>
-          <th class="left">Cơ chế quyết định nhãn</th>
-          <th>Ngưỡng P(Dropout)</th>
-          <th>Dropout Recall</th>
-          <th>Dropout Precision</th>
-          <th>Dropout F1</th>
-          <th>Macro-F1</th>
-          <th>Số ca bỏ sót (FN)</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td class="left">Mặc định (<code>argmax</code>)</td>
-          <td>—</td>
-          <td>[Điền %]</td>
-          <td>[Điền]</td>
-          <td>[Điền]</td>
-          <td>[Điền]</td>
-          <td>[Điền số SV]</td>
-        </tr>
-        <tr>
-          <td class="left">Ngưỡng cảnh báo tối ưu &tau;<sup>*</sup></td>
-          <td>[Điền &tau;<sup>*</sup>]</td>
-          <td><strong>[&ge; 75–80%]</strong></td>
-          <td>[Điền]</td>
-          <td>[Điền]</td>
-          <td>[Điền]</td>
-          <td>[Điền số SV]</td>
-        </tr>
-      </tbody>
-    </table>
-    <div class="placeholder-img-slot">
-      [CHỜ CHÈN HÌNH: Đường cong Precision–Recall lớp Dropout &amp; So sánh Ma trận nhầm lẫn trước/sau tối ưu ngưỡng]
-    </div>
-    <p style="margin-top: 6px; margin-bottom: 0;">
-      <strong>Phân tích lỗi (Error Analysis):</strong> <em>[Điền thống kê đặc trưng của nhóm sinh viên bị dự đoán nhầm False Negatives — thực tế bỏ học nhưng bị mô hình gán Enrolled/Graduate — và sự nhầm lẫn giữa cặp Enrolled &harr; Graduate/Dropout].</em>
-    </p>
+  <h3 class="section-break">4.4. Tối ưu ngưỡng cảnh báo Dropout và phân tích lỗi</h3>
+  <div class="callout callout-green">
+    <strong>Ở ngưỡng 30%, mô hình phát hiện 227 trong 284 sinh viên thực sự bỏ học.</strong>
+    So với cách chọn lớp có xác suất cao nhất (argmax), cố vấn cần xem thêm 74 hồ sơ để phát hiện thêm 35 trường hợp bỏ học. 39 hồ sơ còn lại là cảnh báo nhầm.
   </div>
+  <p><strong>Thiết kế đối chứng.</strong> Nhóm dùng Random Forest cơ sở ở mục 4.2 với 30 biến, 700 cây, tối thiểu 4 mẫu mỗi lá và trọng số lớp <code>balanced</code>. Hai quy tắc dùng chung xác suất từ cùng một mô hình. Phép so sánh này đo riêng tác động của ngưỡng. Các cấu hình bổ sung đặc trưng ở mục 4.2 và 4.3 được đánh giá riêng.</p>
+  <p><strong>Chọn ngưỡng trên 3.539 mẫu huấn luyện.</strong> Với kiểm định chéo phân tầng 5 phần, mỗi hồ sơ được dự đoán ở lượt mà cả bộ tiền xử lý và mô hình chỉ học từ 4 phần còn lại. Nhóm thử 100 ngưỡng từ 1% đến 100%, cách nhau 1 điểm phần trăm, chọn Precision cao nhất trong các ngưỡng đạt Recall từ 80%. Khi bằng nhau, ưu tiên Recall cao hơn rồi đến ngưỡng cao hơn.</p>
+  <div class="two-col" style="grid-template-columns: 1.3fr 1fr; align-items:center">
+    <div class="fig-box">
+      <img src="step3/precision_recall.png" alt="Đường Precision–Recall trên dự đoán ngoài fold của tập huấn luyện">
+      <div class="fig-caption">Hình 4.7. Hai ngưỡng trên đường Precision–Recall của tập huấn luyện.</div>
+    </div>
+    <div>
+      <p><strong>Cảnh báo từ 30%.</strong> Trên dự đoán chéo, Recall đạt 80,56% và Precision đạt 70,14% với 1.306 hồ sơ.</p>
+      <p><strong>Theo dõi từ 21%.</strong> Nhóm áp dụng cùng cách chọn với mục tiêu Recall 90% và ngưỡng dưới 30%. Khi gộp cả mức cao và trung bình, Recall đạt 90,68% và Precision đạt 54,96% với 1.876 hồ sơ.</p>
+    </div>
+  </div>
+  <p><strong>Đánh giá trên 885 mẫu kiểm tra.</strong> Sau khi cố định ngưỡng, nhóm huấn luyện lại trên toàn bộ tập train. Nếu điểm Dropout từ 30% trở lên, quy tắc mới gán nhãn Dropout. Nếu thấp hơn, mô hình chọn lớp có xác suất lớn hơn giữa Enrolled và Graduate.</p>
+  <table class="data-table">
+    <thead><tr><th class="left">Quy tắc</th><th>Recall<br>Dropout</th><th>Precision<br>Dropout</th><th>F1<br>Dropout</th><th>Macro-F1</th><th>Bỏ sót<br>(FN)</th><th>Báo nhầm<br>(FP)</th></tr></thead>
+    <tbody>
+      <tr><td class="left">Argmax</td><td>67,61%</td><td>74,13%</td><td>0,7072</td><td>0,6535</td><td>92</td><td>67</td></tr>
+      <tr class="highlight"><td class="left">P(Dropout) ≥ 30%</td><td>79,93%</td><td>68,17%</td><td>0,7358</td><td>0,6417</td><td>57</td><td>106</td></tr>
+    </tbody>
+  </table>
+  <p>Recall tăng 12,32 điểm phần trăm, nằm trong khoảng mục tiêu 75–80% và thấp hơn 80% khoảng 0,07 điểm phần trăm. Precision giảm 5,96 điểm phần trăm. F1 của Dropout tăng trong khi Macro-F1 giảm, đặc biệt do số dự đoán đúng lớp Enrolled giảm từ 84 xuống 61.</p>
+  <div class="fig-box">
+    <img src="step3/confusion_matrices.png" style="max-height:212px" alt="Ma trận nhầm lẫn trước và sau điều chỉnh">
+    <div class="fig-caption">Hình 4.8. Hàng biểu thị lớp thực tế, cột biểu thị lớp dự đoán trên cùng 885 mẫu.</div>
+  </div>
+  <h3>Phân tích các trường hợp bỏ sót và cảnh báo nhầm</h3>
+  <p>Trong 57 sinh viên bỏ học chưa được cảnh báo, mô hình gán 29 người vào Enrolled và 28 người vào Graduate. Xét theo điểm rủi ro, 29 người ở mức trung bình và 28 người ở mức thấp. Việc xem thêm nhóm trung bình có thể giúp cố vấn tiếp cận một phần số sinh viên còn bị bỏ sót.</p>
+  <table class="data-table">
+    <thead><tr><th class="left">Nhóm kiểm tra</th><th>Số hồ sơ</th><th>Số học phần đạt HK1<br>(trung vị)</th><th>Điểm HK1<br>(trung vị)</th><th>Đóng học phí<br>đúng hạn</th></tr></thead>
+    <tbody>
+      <tr><td class="left">Phát hiện đúng (TP)</td><td>227</td><td>1</td><td>10,00</td><td>59,03%</td></tr>
+      <tr class="sub-highlight"><td class="left">Bỏ sót (FN)</td><td>57</td><td>5</td><td>12,75</td><td>100,00%</td></tr>
+      <tr><td class="left">Cảnh báo nhầm (FP)</td><td>106</td><td>4</td><td>11,00</td><td>84,91%</td></tr>
+      <tr><td class="left">Không cảnh báo đúng (TN)</td><td>495</td><td>6</td><td>12,83</td><td>100,00%</td></tr>
+    </tbody>
+  </table>
+  <p>Nhóm bỏ sót có kết quả học tập gần với nhóm không bỏ học được nhận diện đúng. Cả 57 người đều đóng học phí đúng hạn. Hai tín hiệu này chưa đủ để nhận ra mọi trường hợp có nguy cơ. Thống kê phản ánh đặc điểm của mẫu, chưa xác định nguyên nhân bỏ học.</p>
+  <p>Trong 106 cảnh báo nhầm có 66 sinh viên Enrolled và 40 sinh viên Graduate. Ở chiều ngược lại, 32 sinh viên Enrolled được dự đoán là Graduate và 66 sinh viên Graduate được dự đoán là Enrolled. Vì vậy, cố vấn nên kiểm tra thêm thông tin học vụ khi liên hệ.</p>
 
   <h3>4.5. Giải thích mô hình bằng Permutation Feature Importance</h3>
   <div class="two-col">
     <div class="fig-box">
-      <img src="../artifacts/permutation_importance_semester1.png" alt="Permutation Importance gốc">
-      <div class="fig-caption">Hình 4.7: Top 20 đặc trưng quan trọng nhất trên mô hình gốc (30 biến).</div>
+      <img src="figures/permutation_importance_semester1.png" alt="Permutation Importance gốc">
+      <div class="fig-caption">Hình 4.9: Top 20 đặc trưng quan trọng nhất trên mô hình gốc (30 biến).</div>
     </div>
     <div class="fig-box">
-      <img src="../artifacts/step1/fe_permutation_importance.png" alt="Permutation Importance sau FE">
-      <div class="fig-caption">Hình 4.8: Top đặc trưng sau khi bổ sung biến tỷ lệ HK1 và điều chỉnh Class Weight.</div>
+      <img src="figures/step1_fe_permutation_importance.png" alt="Permutation Importance sau FE">
+      <div class="fig-caption">Hình 4.10: Top đặc trưng sau khi bổ sung biến tỷ lệ HK1 và điều chỉnh Class Weight.</div>
     </div>
   </div>
   <p>
@@ -1243,31 +1199,30 @@
   </p>
 
   <!-- ==================== CHƯƠNG 5 ==================== -->
-  <h2>Chương 5. Hệ thống hỗ trợ quyết định trên Streamlit</h2>
-  <p>
-    Nhóm đã xây dựng ứng dụng web tại <code>app/app.py</code> kết nối trực tiếp với pipeline huấn luyện hoàn chỉnh (<code>artifacts/student_dropout_semester1_rf.joblib</code>) và siêu dữ liệu (<code>artifacts/metrics_and_metadata.json</code>), khởi chạy bằng lệnh <code>streamlit run app/app.py</code>. Do toàn bộ bước tiền xử lý (<code>SimpleImputer</code>, <code>StandardScaler</code>, <code>OneHotEncoder</code>) được đóng gói bên trong pipeline, giao diện đọc tự động danh sách đặc trưng, giá trị mặc định và danh mục hợp lệ trực tiếp từ mô hình đã fit.
-  </p>
-  <ul>
-    <li><strong>Phân hệ 1 — Dự đoán từng sinh viên (Single student):</strong> Tổ chức biểu mẫu nhập liệu thành 3 nhóm trực quan (<em>Thông tin đầu vào &amp; gia đình</em>, <em>Kết quả học tập HK1</em>, <em>Bối cảnh kinh tế</em>), xuất nhãn dự đoán cùng biểu đồ cột xác suất 3 lớp <code>Dropout / Enrolled / Graduate</code>.</li>
-    <li><strong>Phân hệ 2 — Dự đoán hàng loạt (Batch CSV):</strong> Cung cấp nút tải tệp CSV mẫu chuẩn cấu trúc, cho phép cố vấn học tập tải lên danh sách cả lớp/khóa để suy diễn hàng loạt và tải xuống kết quả kèm xác suất từng lớp.</li>
-    <li><strong>Phân hệ 3 — Báo cáo mô hình (Model report):</strong> Hiển thị nguồn dữ liệu, cấu hình huấn luyện, các chỉ số đánh giá trên tập Test và các biểu đồ phân tích trực quan.</li>
-  </ul>
-
-  <div class="placeholder-box">
-    <div class="placeholder-header">
-      <span class="placeholder-badge">Chờ cập nhật từ Mục 4</span>
-      <span class="placeholder-owner">Phụ trách: Cả nhóm (Nâng cấp Streamlit &amp; Kịch bản demo)</span>
-    </div>
-    <p>
-      <strong>Tính năng nâng cấp cần bổ sung &amp; minh họa:</strong> Phân tầng và bộ lọc danh sách sinh viên theo mức độ rủi ro (<strong>Cao / Trung bình / Thấp</strong>) dựa trên xác suất <code>prob_Dropout</code> và ngưỡng cảnh báo tối ưu &tau;<sup>*</sup> trên tab Batch CSV.
-    </p>
-    <div class="placeholder-img-slot">
-      [CHỜ CHÈN ẢNH CHỤP MÀN HÌNH STREAMLIT: (1) Dự đoán đơn lẻ + xác suất rủi ro &amp; (2) Bảng Batch CSV đã lọc theo mức độ rủi ro Cao / Trung bình / Thấp]
-    </div>
+  <h2 class="section-break">Chương 5. Hệ thống hỗ trợ quyết định trên Streamlit</h2>
+  <p>Ứng dụng sử dụng cùng mô hình và ngưỡng với mục 4.4. Khi mở trang, hệ thống kiểm tra mã SHA-256 của mô hình với tệp cấu hình để tránh áp dụng nhầm ngưỡng. Điểm Dropout được so sánh với hai mốc trước khi làm tròn để hiển thị.</p>
+  <table class="data-table">
+    <thead><tr><th class="left">Mức rủi ro</th><th>Điểm Dropout</th><th>Hồ sơ kiểm tra</th><th class="left">Gợi ý cho cố vấn</th></tr></thead>
+    <tbody>
+      <tr><td class="left"><strong>Cao</strong></td><td>≥ 30%</td><td>333</td><td class="left">Ưu tiên liên hệ để tìm hiểu nhu cầu hỗ trợ.</td></tr>
+      <tr><td class="left">Trung bình</td><td>Từ 21% đến dưới 30%</td><td>147</td><td class="left">Theo dõi thêm kết quả học tập.</td></tr>
+      <tr><td class="left">Thấp</td><td>Dưới 21%</td><td>405</td><td class="left">Tiếp tục theo dõi định kỳ.</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Đánh giá cá nhân.</strong> Người dùng nhập kết quả học kỳ 1, thông tin nhập học và bối cảnh. Giao diện hiển thị điểm của cả ba lớp, nhãn có điểm cao nhất và mức rủi ro. Các giá trị mặc định lấy từ tập huấn luyện.</p>
+  <div class="fig-box demo-shot">
+    <img src="step3/streamlit_single.jpg" alt="Đánh giá cá nhân trong Streamlit với xác suất Dropout 13,92%">
+    <div class="fig-caption">Hình 5.1. Với giá trị mặc định của biểu mẫu, điểm Dropout là 13,92%, thuộc mức thấp.</div>
   </div>
+  <p><strong>Danh sách sinh viên.</strong> Cố vấn tải CSV hoặc dùng 40 hồ sơ mẫu. Bảng xếp theo điểm Dropout giảm dần, giữ nhãn gốc và cho phép xuất đúng các dòng sau khi lọc. Một hồ sơ có nhãn gốc Enrolled vẫn được cảnh báo nếu điểm Dropout đạt 30%.</p>
+  <div class="fig-box demo-shot">
+    <img src="step3/streamlit_batch.jpg" alt="Bộ lọc Trung bình đang hiển thị 3 trong 40 hồ sơ mẫu">
+    <div class="fig-caption">Hình 5.2. Lọc mức trung bình cho 3 trong 40 hồ sơ mẫu. Tệp CSV tải xuống có đúng 3 dòng dữ liệu.</div>
+  </div>
+  <p><strong>Báo cáo mô hình.</strong> Tab này đối chiếu Recall, Precision, F1, số ca bỏ sót và báo nhầm trên 885 hồ sơ kiểm tra. Điểm rủi ro chưa được hiệu chỉnh xác suất. Cố vấn cần trao đổi với sinh viên trước khi quyết định hỗ trợ.</p>
 
   <!-- ==================== CHƯƠNG 6 ==================== -->
-  <h2>Chương 6. Khó khăn, Giải pháp và Hạn chế</h2>
+  <h2 class="section-break">Chương 6. Khó khăn, Giải pháp và Hạn chế</h2>
 
   <table class="data-table">
     <thead>
@@ -1279,7 +1234,7 @@
     </thead>
     <tbody>
       <tr>
-        <td class="left">18 cột phân loại mã hóa bằng số nguyên dễ gây hiểu nhầm có thứ tự số học</td>
+        <td class="left">Các mã phân loại dạng số nguyên dễ bị hiểu nhầm là có thứ tự.</td>
         <td class="left">Tách rõ danh sách <code>CATEGORICAL_COLUMNS</code> và áp dụng <code>OneHotEncoder(handle_unknown="ignore")</code> trong <code>ColumnTransformer</code>.</td>
         <td class="left">Loại bỏ quan hệ thứ tự giả, xử lý an toàn mã lạ khi suy diễn.</td>
       </tr>
@@ -1295,8 +1250,8 @@
       </tr>
       <tr>
         <td class="left">Đánh đổi độ nhạy (Recall) và độ chính xác (Precision) trong cảnh báo bỏ học</td>
-        <td class="left">Kết hợp tinh chỉnh toàn diện ở Mục 2 và tối ưu ngưỡng &tau;<sup>*</sup> trên đường cong Precision–Recall ở Mục 3.</td>
-        <td class="left">Phù hợp bài toán sàng lọc rủi ro mà không bỏ sót sinh viên yếu thế.</td>
+        <td class="left">Chọn ngưỡng 30% từ dự đoán chéo của Random Forest 30 biến ở mục 4.2.</td>
+        <td class="left">Giảm 35 ca bỏ sót, tăng 39 cảnh báo nhầm. Vẫn còn 57 ca bỏ sót.</td>
       </tr>
     </tbody>
   </table>
@@ -1313,6 +1268,7 @@
     Đề tài đã xây dựng thành công một hệ thống học máy cảnh báo sớm nguy cơ bỏ học hoàn chỉnh từ khâu tiền xử lý, thiết kế kịch bản chống rò rỉ, tạo đặc trưng học vụ, xử lý mất cân bằng lớp, tinh chỉnh công bằng các thuật toán đến triển khai ứng dụng Streamlit. Kết quả thực nghiệm trên 4.424 sinh viên trả lời rõ ràng câu hỏi nghiên cứu: <strong>dữ liệu kết quả học tập Học kỳ 1 là tín hiệu then chốt</strong>, giúp nâng độ chính xác dự đoán thêm +11,19% (từ 59,89% lên 71,07% ở mô hình gốc và đạt <strong>72,88%</strong> / Macro-F1 <strong>0,6801</strong> sau khi kết hợp Feature Engineering và trọng số lớp). Sau đối sánh công bằng giữa Logistic Regression, Decision Tree và Random Forest, <strong>Random Forest</strong> đạt hiệu năng ổn định và toàn diện nhất, trong khi Logistic Regression điều chuẩn <i>L</i><sub>1</sub>/<i>L</i><sub>2</sub> là lựa chọn thay thế nhẹ với độ chính xác tiệm cận.
   </p>
 
+  <p>Với mô hình cơ sở 30 biến và ngưỡng cảnh báo 30%, nhóm phát hiện thêm 35 trường hợp bỏ học trên tập kiểm tra. Recall đạt 79,93% và Precision đạt 68,17%. Ứng dụng giữ nhãn gốc để cố vấn có thể đối chiếu với mức rủi ro trước khi quyết định hỗ trợ.</p>
   <div class="callout callout-green">
     <strong>Cam kết tính nhất quán:</strong> Toàn bộ nội dung trong Báo cáo cuối kỳ giữ <strong>nhất quán tuyệt đối</strong> với Đề xuất đề tài và Báo cáo tiến độ về bài toán phân loại 3 lớp <code>Dropout / Enrolled / Graduate</code>, bộ dữ liệu UCI 4.424 sinh viên, 3 thuật toán so sánh chính (Logistic Regression / Decision Tree / Random Forest), phân tích tác động Học kỳ 1 và ứng dụng Streamlit.
   </div>
@@ -1332,7 +1288,7 @@
         <td>1</td>
         <td class="left"><strong>Lương Quốc Khánh</strong> (20235754)</td>
         <td class="left">Nhóm trưởng; Pipeline chuẩn (<code>train_student_dropout.py</code>, notebook), Streamlit demo, đồng phụ trách Mục 1 (FE/SMOTE) &amp; Mục 3 (Threshold Tuning).</td>
-        <td><span class="badge badge-green">Đang hoàn thiện Mục 3</span></td>
+        <td><span class="badge badge-green">Đã hoàn thành Mục 3</span></td>
       </tr>
       <tr>
         <td>2</td>
@@ -1355,8 +1311,8 @@
       <tr>
         <td>5</td>
         <td class="left"><strong>Đặng Hoàng Minh</strong> (20235777)</td>
-        <td class="left">Phối hợp thực nghiệm Mục 3 (Đường cong Precision–Recall &amp; Phân tích lỗi False Negatives) và chuẩn bị kịch bản demo trực tiếp.</td>
-        <td><span class="badge badge-amber">Đang triển khai</span></td>
+        <td class="left">Phối hợp tối ưu ngưỡng Dropout, phân tích lỗi và viết mục 4.4. Nâng cấp bộ lọc rủi ro, xuất CSV, kiểm thử Streamlit, viết Chương 5 và chuẩn bị kịch bản demo.</td>
+        <td><span class="badge badge-green">Đã hoàn thành</span></td>
       </tr>
     </tbody>
   </table>

@@ -30,10 +30,20 @@ Stratified 80/20 split; 5-fold CV on training; Random Forest tuning; final test 
 Macro-F1 and Dropout Recall are the main metrics. Also report accuracy, balanced accuracy, confusion matrix and feature importance.
 
 ## Slide 10 — Demo System
-Streamlit app: single-student prediction, batch CSV prediction, model-report view.
+**Từ điểm dự đoán đến danh sách cần hỗ trợ**
+
+- Thấp dưới 21% · Trung bình từ 21% đến dưới 30% · Cao từ 30%.
+- Demo 40 hồ sơ, lọc nhóm cao, xem nhãn gốc, xuất danh sách đã lọc.
+- Mở [kịch bản demo](../app/README.md) trước khi thuyết trình.
 
 ## Slide 11 — Results After Training
-Fill with artifacts after running the real dataset: model comparison, feature-setting comparison, confusion matrix and permutation importance.
+**Giảm 35 ca bỏ sót, tăng 39 cảnh báo nhầm**
+
+Trên 885 mẫu kiểm tra, Recall Dropout tăng từ 67,61% lên 79,93%. Precision giảm từ 74,13% xuống 68,17%. Ngưỡng 30% được chọn bằng dự đoán ngoài fold trên tập train.
+
+![So sánh trước và sau khi áp dụng ngưỡng](../reports/step3/confusion_matrices.png)
+
+Dùng [đường Precision–Recall](../reports/step3/precision_recall.png) để giải thích cách chọn ngưỡng khi trả lời câu hỏi.
 
 ## Slide 12 — Conclusion
 The project delivers a complete ML workflow: dataset, preprocessing, model selection, evaluation, interpretation and demo.
