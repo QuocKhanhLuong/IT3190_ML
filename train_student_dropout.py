@@ -164,6 +164,8 @@ def load_dataset(explicit_path: str | None = None) -> Tuple[pd.DataFrame, str]:
         source = "UCI ML Repository via ucimlrepo (dataset id=697)"
 
     df.columns = [str(c).strip() for c in df.columns]
+    # UCI and Kaggle differ in capitalization for this categorical code.
+    df = df.rename(columns={"Marital Status": "Marital status"})
     unnamed = [c for c in df.columns if c.lower().startswith("unnamed")]
     if unnamed:
         df = df.drop(columns=unnamed)
