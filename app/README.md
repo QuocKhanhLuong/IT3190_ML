@@ -35,7 +35,7 @@ Thực nghiệm dùng cấu hình Random Forest trong báo cáo tiến độ. Th
 2. Chọn **Cao** và tìm một dòng có nhãn gốc Enrolled. Giải thích rằng chỉ cần điểm Dropout từ 30% là hệ thống cảnh báo. Chọn **Trung bình** để xem 3 hồ sơ có điểm từ 21% đến dưới 30%. Tải CSV và đối chiếu số dòng. Chọn **Tất cả** để bỏ lọc.
 3. Chọn **Tải CSV lên** và dùng `artifacts/step3/demo.csv` hoặc mẫu nhập liệu. Tệp UTF-8 có tiêu đề, phân cách bằng dấu phẩy hoặc chấm phẩy, mỗi dòng có 30 đặc trưng số theo mã UCI. Cột `student_id` là tùy chọn. Ứng dụng bỏ qua cột thừa khi dự đoán và giữ lại chúng khi xuất. Nếu thiếu mã, ứng dụng đánh số dòng từ 1.
 4. Mở **Đánh giá cá nhân**, nhập thông tin rồi bấm **Đánh giá rủi ro** để xem xác suất ba lớp và gợi ý hỗ trợ. Giá trị mặc định là thống kê từ tập huấn luyện.
-5. Mở **Báo cáo mô hình**. Chỉ ra 35 ca phát hiện thêm và 48 cảnh báo nhầm tăng thêm. Giải thích vì sao cần xem xét cả hai con số trước khi sử dụng danh sách hỗ trợ.
+5. Mở **Báo cáo mô hình**. Chỉ ra 35 ca phát hiện thêm và 39 cảnh báo nhầm tăng thêm. Giải thích vì sao cần xem xét cả hai con số trước khi sử dụng danh sách hỗ trợ.
 
 Trong CSV kết quả, `prediction` là nhãn gốc, `adjusted_prediction` là nhãn theo ngưỡng, `prob_Dropout` nằm trong [0, 1], `risk_level` là mức rủi ro và `alert` chỉ bật cho mức cao. Ngưỡng được áp dụng trước khi làm tròn để hiển thị.
 

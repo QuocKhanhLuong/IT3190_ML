@@ -37,9 +37,9 @@ Macro-F1 and Dropout Recall are the main metrics. Also report accuracy, balanced
 - Mở [kịch bản demo](../app/README.md) trước khi thuyết trình.
 
 ## Slide 11 — Results After Training
-**Giảm 35 ca bỏ sót, tăng 48 cảnh báo nhầm**
+**Giảm 35 ca bỏ sót, tăng 39 cảnh báo nhầm**
 
-Trên 885 mẫu kiểm tra, Recall Dropout tăng từ 66,55% lên 78,87%. Precision giảm từ 75,00% xuống 66,87%. Ngưỡng 30% được chọn bằng dự đoán ngoài fold trên tập train.
+Trên 885 mẫu kiểm tra, Recall Dropout tăng từ 67,61% lên 79,93%. Precision giảm từ 74,13% xuống 68,17%. Ngưỡng 30% được chọn bằng dự đoán ngoài fold trên tập train.
 
 ![So sánh trước và sau khi áp dụng ngưỡng](../reports/step3/confusion_matrices.png)
 

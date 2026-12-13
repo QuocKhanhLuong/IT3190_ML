@@ -1,4 +1,4 @@
-﻿"""Run with python -m streamlit run app/app.py from the project root."""
+"""Run with python -m streamlit run app/app.py from the project root."""
 
 import hashlib
 import io
@@ -80,7 +80,9 @@ def predict_df(model, df, thresholds):
     if df.empty:
         raise ValueError("CSV chưa có dòng sinh viên nào.")
     features = list(model.feature_names_in_)
-    if "Marital status" in features:
+    if "Marital Status" in features:
+        df = df.rename(columns={"Marital status": "Marital Status"})
+    elif "Marital status" in features:
         df = df.rename(columns={"Marital Status": "Marital status"})
     if not df.columns.is_unique:
         raise ValueError("Tên cột bị trùng.")
