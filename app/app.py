@@ -125,7 +125,7 @@ def render_summary(predictions):
         column.markdown(
             f'<div style="border:1px solid #8799ac55;border-radius:12px;padding:14px 18px">'
             f'<span style="font-size:14px">{label}</span><br>'
-            f'<b style="color:{color};font-size:30px">{number}</b></div>', unsafe_allow_html=True)
+            f'<b style="color:color-mix(in srgb,currentColor 45%,{color});font-size:30px">{number}</b></div>', unsafe_allow_html=True)
 
 
 def batch_view(model, thresholds, folder, digest, defaults):
@@ -242,6 +242,9 @@ def report_view(metadata, folder):
 
 def main():
     st.set_page_config(page_title="Cảnh báo học tập · IT3190", page_icon="🎓", layout="wide")
+    st.markdown("<style>.stMainBlockContainer{padding-top:3.8rem} "
+                "div[data-testid=stHeading] h1{padding-top:0;font-size:2rem}</style>",
+                unsafe_allow_html=True)
     st.caption("IT3190   /   NHÓM 20     •     HỌC KỲ 1")
     st.title("Cảnh báo sớm nguy cơ bỏ học")
     try:
