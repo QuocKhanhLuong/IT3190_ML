@@ -1,285 +1,214 @@
-"""Run with python -m streamlit run app/app.py from the project root."""
+"""Streamlit demo for the IT3190 student dropout early-warning project.
 
-import csv
-import hashlib
-import io
+Run:
+    python train_student_dropout.py --output-dir artifacts
+    streamlit run app/app.py
+"""
+
+from __future__ import annotations
+
 import json
-import os
+import tempfile
 from pathlib import Path
+from typing import Any, Dict, List, Tuple
 
 import joblib
-import numpy as np
 import pandas as pd
 import streamlit as st
 
-if __package__:
-    from .risk import classify, LABELS, LEVELS
-else:
-    from risk import classify, LABELS, LEVELS
+ARTIFACT_DIR = Path("artifacts")
+MODEL_PATH = ARTIFACT_DIR / "student_dropout_semester1_rf.joblib"
+METADATA_PATH = ARTIFACT_DIR / "metrics_and_metadata.json"
+CLASS_ORDER = ["Dropout", "Enrolled", "Graduate"]
 
-ARTIFACTS = Path(__file__).resolve().parents[1] / "artifacts"
-MODEL = "student_dropout_semester1_rf.joblib"
-META = "metrics_and_metadata.json"
-COLORS = {"Cao": "#b33831", "Trung bình": "#9b6008", "Thấp": "#05755b"}
+
+def load_uploaded_model(uploaded_file) -> Any:
+    suffix = Path(uploaded_file.name).suffix or ".joblib"
+    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+        tmp.write(uploaded_file.getbuffer())
+        return joblib.load(tmp.name)
 
 
 @st.cache_resource(show_spinner=False)
-def read_model(path, modified):
-    raw = path.read_bytes()
-    return joblib.load(io.BytesIO(raw)), hashlib.sha256(raw).hexdigest()
+def load_local_model(path: str) -> Any:
+    return joblib.load(path)
 
 
-def load_bundle():
-    folder = ARTIFACTS / "step3"
-    if not (folder / MODEL).exists():
-        folder = ARTIFACTS
-    # Joblib deserializes executable Python. Only enable uploads in a trusted session.
-    if os.getenv("ALLOW_TRUSTED_MODEL_UPLOAD") == "1":
-        with st.sidebar:
-            uploaded = st.file_uploader("Mô hình tin cậy", type=["joblib", "pkl"])
-            meta_file = st.file_uploader("Thông tin đi kèm", type="json")
-        if uploaded:
-            raw = uploaded.getvalue()
-            model, digest = joblib.load(io.BytesIO(raw)), hashlib.sha256(raw).hexdigest()
-            metadata = json.loads(meta_file.getvalue()) if meta_file else {}
-            folder = None
-        elif meta_file:
-            raise ValueError("Hãy tải lên cả mô hình đi kèm với tệp JSON.")
-    if folder is not None:
-        path = folder / MODEL
-        if not path.exists():
-            raise FileNotFoundError("Chưa có mô hình. Hãy chạy thực nghiệm rồi mở lại trang.")
-        model, digest = read_model(path, path.stat().st_mtime_ns)
-        meta_path = folder / META
-        metadata = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
-    if "thresholds" in metadata:
-        limits = metadata["thresholds"]
-        if set(limits) != {"low", "high"} or not 0 < limits["low"] < limits["high"] <= 1:
-            raise ValueError("Cấu hình ngưỡng không hợp lệ.")
-    if metadata.get("thresholds") or metadata.get("model_sha256"):
-        if metadata.get("model_sha256") != digest:
-            raise ValueError("Mô hình và cấu hình ngưỡng không cùng phiên bản. Hãy tạo lại cả hai.")
-    if list(model.feature_names_in_) != metadata.get("final_features", list(model.feature_names_in_)):
-        raise ValueError("Danh sách đặc trưng không khớp mô hình.")
-    return model, metadata, folder, digest
+@st.cache_data(show_spinner=False)
+def load_local_metadata(path: str) -> Dict[str, Any]:
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
 
 
-def parse_csv(raw):
-    if not raw.strip():
-        raise ValueError("Tệp CSV rỗng.")
-    try:
-        header = raw.splitlines()[0]
-        sep = ";" if header.count(b";") > header.count(b",") else ","
-        # pandas automatically renames duplicate headers, masking ambiguous inputs.
-        names = [name.strip() for name in next(csv.reader([header.decode("utf-8-sig")], delimiter=sep))]
-        frame = pd.read_csv(io.BytesIO(raw), sep=sep, encoding="utf-8-sig", dtype={"student_id": str})
-    except (ValueError, UnicodeError, csv.Error, pd.errors.ParserError) as exc:
-        raise ValueError("Không đọc được CSV. Hãy kiểm tra định dạng và mã hóa UTF-8.") from exc
-    if len(set(names)) != len(names):
-        raise ValueError("Tên cột bị trùng.")
-    if not isinstance(frame.index, pd.RangeIndex):
-        raise ValueError("Số trường dữ liệu trong dòng không khớp với tiêu đề CSV.")
-    frame.columns = frame.columns.str.strip()
-    return frame
+def get_preprocessor_info(model: Any) -> Tuple[List[str], List[str], Dict[str, List[Any]], Dict[str, float]]:
+    """Read raw columns, category values and numerical medians from the fitted pipeline."""
+    preprocess = model.named_steps["preprocess"]
+    num_cols: List[str] = []
+    cat_cols: List[str] = []
+    cat_options: Dict[str, List[Any]] = {}
+    numeric_defaults: Dict[str, float] = {}
 
-
-def predict_df(model, df, thresholds):
-    if df.empty:
-        raise ValueError("CSV chưa có dòng sinh viên nào.")
-    features = list(model.feature_names_in_)
-    if "Marital Status" in features:
-        df = df.rename(columns={"Marital status": "Marital Status"})
-    elif "Marital status" in features:
-        df = df.rename(columns={"Marital Status": "Marital status"})
-    if not df.columns.is_unique:
-        raise ValueError("Tên cột bị trùng.")
-    missing = [c for c in features if c not in df]
-    if missing:
-        raise ValueError("Thiếu cột bắt buộc — " + ", ".join(missing))
-    X = df[features].apply(pd.to_numeric, errors="coerce")
-    invalid = X.columns[~np.isfinite(X).all()]
-    if len(invalid):
-        raise ValueError("Ô trống hoặc giá trị không phải số trong cột " + ", ".join(invalid))
-    proba = model.predict_proba(X)
-    if thresholds:
-        result = classify(proba, model.classes_, **thresholds)
-    else:
-        result = pd.DataFrame(proba, columns=model.classes_).add_prefix("prob_")
-        result["prediction"] = model.predict(X)
-    out = df.reset_index(drop=True).copy()
-    if "student_id" not in out:
-        out.insert(0, "student_id", np.arange(1, len(out) + 1))
-    reserved = ["alert", "risk_level", "prediction", "adjusted_prediction", *["prob_" + c for c in LABELS]]
-    return pd.concat([out.drop(columns=reserved, errors="ignore"), result], axis=1)
-
-
-def form_defaults(model):
-    defaults, options = {}, {}
-    for name, transformer, cols in model.named_steps["preprocess"].transformers_:
+    for name, transformer, columns in preprocess.transformers_:
+        cols = list(columns)
         if name == "num":
-            defaults.update(zip(cols, transformer.named_steps["imputer"].statistics_))
+            num_cols = cols
+            imputer = transformer.named_steps.get("imputer")
+            if imputer is not None:
+                numeric_defaults = {c: float(v) for c, v in zip(cols, imputer.statistics_)}
         elif name == "cat":
-            options.update(zip(cols, transformer.named_steps["onehot"].categories_))
-            defaults.update(zip(cols, transformer.named_steps["imputer"].statistics_))
-    return {c: defaults[c] for c in model.feature_names_in_}, options
+            cat_cols = cols
+            onehot = transformer.named_steps.get("onehot")
+            if onehot is not None:
+                for c, values in zip(cols, onehot.categories_):
+                    cat_options[c] = [v.item() if hasattr(v, "item") else v for v in values]
+    return num_cols, cat_cols, cat_options, numeric_defaults
 
 
-def render_summary(predictions):
-    counts = predictions["risk_level"].value_counts()
-    columns = st.columns(4)
-    for column, level in zip(columns, ["Tổng số", *LEVELS]):
-        number = len(predictions) if level == "Tổng số" else counts.get(level, 0)
-        color = COLORS.get(level, "#20476b")
-        label = level if level == "Tổng số" else "Rủi ro " + level.lower()
-        column.markdown(
-            f'<div style="border:1px solid #8799ac55;border-radius:12px;padding:14px 18px">'
-            f'<span style="font-size:14px">{label}</span><br>'
-            f'<b style="color:color-mix(in srgb,currentColor 45%,{color});font-size:30px">{number}</b></div>', unsafe_allow_html=True)
+def get_features(metadata: Dict[str, Any], model: Any) -> List[str]:
+    if metadata.get("final_features"):
+        return list(metadata["final_features"])
+    num_cols, cat_cols, _, _ = get_preprocessor_info(model)
+    return num_cols + cat_cols
 
 
-def batch_view(model, thresholds, folder, digest, defaults):
-    demo = folder / "demo.csv" if folder else None
-    can_demo = demo and demo.exists() and thresholds
-    source = st.radio("Nguồn dữ liệu", ["Dữ liệu mẫu", "Tải CSV lên"] if can_demo else ["Tải CSV lên"],
-                      horizontal=True, label_visibility="collapsed")
-    if source == "Tải CSV lên":
-        template = pd.DataFrame([defaults]).to_csv(index=False)
-        st.download_button("Tải mẫu nhập liệu", template, "mau_sinh_vien.csv", "text/csv")
-        upload = st.file_uploader("Chọn tệp CSV với mỗi dòng là một sinh viên", type="csv", key="batch_csv")
-        if not upload:
-            return
-        raw = upload.getvalue()
-    else:
-        raw = demo.read_bytes()
-        st.caption("40 hồ sơ minh họa từ tập kiểm tra UCI · Mã sinh viên được tạo cho bản demo.")
-    cache_key = (digest, json.dumps(thresholds), hashlib.sha256(raw).digest())
-    if st.session_state.get("batch_key") != cache_key:
-        st.session_state.batch_results = predict_df(model, parse_csv(raw), thresholds)
-        st.session_state.batch_key = cache_key
-    rows = st.session_state.batch_results.sort_values("prob_Dropout", ascending=False)
-    view = rows
-    if thresholds:
-        render_summary(rows)
-        level = st.radio("Lọc mức rủi ro", ["Tất cả", *LEVELS], horizontal=True, key="risk_filter")
-        if level != "Tất cả":
-            view = rows[rows.risk_level == level]
-    if view.empty:
-        st.info("Không có sinh viên nào thuộc mức đã chọn.")
-        return
-    st.caption(f"Hiển thị {len(view)} / {len(rows)} sinh viên · Sắp xếp theo nguy cơ bỏ học giảm dần")
-    display = view[["student_id", "prob_Dropout", "prediction", "prob_Enrolled", "prob_Graduate"]].copy()
-    if thresholds:
-        display.insert(1, "risk_level", view.risk_level)
-        display.insert(3, "alert", view.alert.map({True: "Cảnh báo", False: "—"}))
-    for name in LABELS:
-        display["prob_" + name] *= 100
-    configs = {f"prob_{name}": st.column_config.NumberColumn(name, format="%.2f%%") for name in LABELS}
-    configs.update(student_id="Mã SV", risk_level="Rủi ro", prediction="Nhãn gốc", alert="Trạng thái")
-    configs["prob_Dropout"] = st.column_config.ProgressColumn("Dropout", min_value=0, max_value=100,
-                                                            format="%.2f%%")
-    st.dataframe(display, column_config=configs, hide_index=True, width="stretch")
-    st.download_button(f"Tải CSV kết quả ({len(view)} dòng)", view.to_csv(index=False).encode("utf-8-sig"),
-                       "ket_qua_da_loc.csv", "text/csv", type="primary")
+def read_artifacts(model_file, metadata_file):
+    model = None
+    metadata: Dict[str, Any] = {}
 
-def single_view(model, thresholds, defaults, options, digest):
-    st.caption("Nhập mã theo bộ dữ liệu UCI. Giá trị ban đầu lấy từ dữ liệu huấn luyện.")
-    with st.form("single"):
-        row = {}
-        for academic, title in [(True, "Kết quả học kỳ 1"), (False, "Thông tin nhập học và bối cảnh")]:
-            with st.expander(title, expanded=academic):
-                cols = st.columns(2)
-                keys = [c for c in defaults if c.startswith("Curricular units") == academic]
-                for i, key in enumerate(keys):
-                    host = cols[i % 2]
-                    if key in options:
-                        values = options[key].tolist()
-                        row[key] = host.selectbox(key, values, index=values.index(defaults[key]))
+    if model_file is not None:
+        model = load_uploaded_model(model_file)
+    elif MODEL_PATH.exists():
+        model = load_local_model(str(MODEL_PATH))
+
+    if metadata_file is not None:
+        metadata = json.loads(metadata_file.getvalue().decode("utf-8"))
+    elif METADATA_PATH.exists():
+        metadata = load_local_metadata(str(METADATA_PATH))
+
+    return model, metadata
+
+
+def predict_df(model: Any, df: pd.DataFrame, features: List[str]) -> pd.DataFrame:
+    missing = [c for c in features if c not in df.columns]
+    if missing:
+        raise ValueError(f"Missing required columns: {missing}")
+
+    X = df[features].copy()
+    out = df.copy()
+    out["prediction"] = model.predict(X)
+
+    if hasattr(model, "predict_proba"):
+        class_names = list(getattr(model, "classes_", CLASS_ORDER))
+        proba = model.predict_proba(X)
+        for i, name in enumerate(class_names):
+            out[f"prob_{name}"] = proba[:, i]
+    return out
+
+
+def render_single_form(features: List[str], cat_options: Dict[str, List[Any]], numeric_defaults: Dict[str, float]) -> pd.DataFrame:
+    row: Dict[str, Any] = {}
+    groups = {
+        "Admission/background": [c for c in features if not c.startswith("Curricular units") and c not in ["Unemployment rate", "Inflation rate", "GDP"]],
+        "Semester 1 academic signals": [c for c in features if c.startswith("Curricular units 1st sem")],
+        "Economic context": [c for c in features if c in ["Unemployment rate", "Inflation rate", "GDP"]],
+    }
+
+    for group_name, cols in groups.items():
+        if not cols:
+            continue
+        with st.expander(group_name, expanded=group_name != "Economic context"):
+            left, right = st.columns(2)
+            for i, col in enumerate(cols):
+                host = left if i % 2 == 0 else right
+                with host:
+                    if col in cat_options:
+                        row[col] = st.selectbox(col, cat_options[col])
                     else:
-                        row[key] = host.number_input(key, value=float(defaults[key]), format="%.6f")
-        submitted = st.form_submit_button("Đánh giá rủi ro", type="primary")
-    key = (digest, json.dumps(thresholds), tuple(row.values()))
-    if submitted:
-        st.session_state.single_result = predict_df(model, pd.DataFrame([row]), thresholds).iloc[0]
-        st.session_state.single_key = key
-    if st.session_state.get("single_key") == key:
-        result = st.session_state.single_result
-        if thresholds:
-            messages = {"Cao": "Ưu tiên liên hệ hỗ trợ.", "Trung bình": "Theo dõi thêm kết quả học tập.",
-                        "Thấp": "Tiếp tục theo dõi định kỳ."}
-            level = result.risk_level
-            notice = {"Cao": st.warning, "Trung bình": st.info, "Thấp": st.success}[level]
-            notice(f"Rủi ro {level.lower()} · {messages[level]}")
-        st.write(f"Nhãn có xác suất cao nhất — **{result.prediction}**")
-        for col, name in zip(st.columns(3), LABELS):
-            col.metric(name, f"{result['prob_' + name]:.2%}")
-            col.progress(float(result["prob_" + name]))
+                        row[col] = st.number_input(col, value=float(numeric_defaults.get(col, 0.0)), step=1.0, format="%.4f")
+    return pd.DataFrame([row], columns=features)
 
 
-def report_view(metadata, folder):
-    if "comparison" in metadata:
-        before, after = (metadata["comparison"][key] for key in ("prediction", "adjusted_prediction"))
-        st.subheader("Hiệu quả cảnh báo bỏ học")
-        st.caption(f"{metadata['test_size']} sinh viên trong tập kiểm tra · Ngưỡng được chọn trên tập huấn luyện")
-        for col, key, label in zip(st.columns(3), ["recall_dropout", "fn", "fp"],
-                                   ["Recall Dropout", "Bỏ sót", "Cảnh báo nhầm"]):
-            delta = after[key] - before[key]
-            if key == "recall_dropout":
-                col.metric(label, f"{after[key]:.2%}", f"{100 * delta:+.2f} điểm %")
-            else:
-                col.metric(label, after[key], f"{delta:+d}", delta_color="inverse")
-        table = {"Chỉ số": ["Precision Dropout", "Recall Dropout", "F1 Dropout", "Macro-F1", "Accuracy"]}
-        for key, values in [("Nhãn gốc", before), ("Theo ngưỡng", after)]:
-            table[key] = [f"{values[k]:.2%}" for k in ("precision", "recall_dropout", "f1_dropout", "macro_f1", "accuracy")]
-        st.dataframe(pd.DataFrame(table), hide_index=True, width="stretch")
-        st.caption("Khi đánh giá theo ngưỡng, nhóm rủi ro cao nhận nhãn Dropout. Các trường hợp còn lại "
-                   "nhận nhãn có điểm cao hơn giữa Enrolled và Graduate.")
-    elif "test_metrics" in metadata:
-        metrics = metadata["test_metrics"]
-        for col, key in zip(st.columns(3), ["accuracy", "macro_f1", "recall_dropout"]):
-            if key in metrics:
-                col.metric(key.replace("_", " ").title(), f"{metrics[key]:.2%}")
-    else:
-        st.info("Chưa có kết quả kiểm tra cho mô hình này.")
-    if folder:
-        for name in ["precision_recall.png", "confusion_matrices.png", "model_comparison_cv.png",
-                     "confusion_matrix_semester1.png", "permutation_importance_semester1.png"]:
-            if (folder / name).exists():
-                st.image(str(folder / name), width="stretch")
-    with st.expander("Thông tin mô hình"):
-        st.json(metadata)
+def main() -> None:
+    st.set_page_config(page_title="Student Dropout Early Warning", page_icon="🎓", layout="wide")
+    st.title("Student Dropout Early Warning System")
+    st.caption("IT3190 demo: predict Dropout / Enrolled / Graduate using the trained scikit-learn pipeline.")
 
+    with st.sidebar:
+        st.header("Model artifacts")
+        st.write("Default local paths:")
+        st.code("artifacts/student_dropout_semester1_rf.joblib\nartifacts/metrics_and_metadata.json")
+        uploaded_model = st.file_uploader("Optional model upload", type=["joblib", "pkl"])
+        uploaded_meta = st.file_uploader("Optional metadata upload", type=["json"])
 
-def main():
-    st.set_page_config(page_title="Cảnh báo học tập · IT3190", page_icon="🎓", layout="wide")
-    st.markdown("<style>.stMainBlockContainer{padding-top:3.8rem} "
-                "div[data-testid=stHeading] h1{padding-top:0;font-size:2rem}</style>",
-                unsafe_allow_html=True)
-    st.caption("IT3190   /   NHÓM 20     •     HỌC KỲ 1")
-    st.title("Cảnh báo sớm nguy cơ bỏ học")
     try:
-        model, metadata, folder, digest = load_bundle()
-        defaults, options = form_defaults(model)
+        model, metadata = read_artifacts(uploaded_model, uploaded_meta)
     except Exception as exc:
-        st.error(str(exc))
-        st.code("python experiments_step3_threshold.py")
+        st.error(f"Could not load artifacts: {exc}")
         st.stop()
-    thresholds = metadata.get("thresholds")
-    if thresholds:
-        low, high = thresholds["low"], thresholds["high"]
-        st.caption(f"Điểm Dropout  ·  Thấp dưới {low:.0%}  ·  Trung bình từ {low:.0%} đến dưới {high:.0%}  "
-                   f"·  Cao từ {high:.0%}  ·  Cảnh báo dùng để ưu tiên hỗ trợ sinh viên.")
-    else:
-        st.warning("Mô hình chưa có ngưỡng. Chỉ hiển thị dự đoán gốc. Chạy experiments_step3_threshold.py để phân mức.")
-    batch, single, report = st.tabs(["Danh sách sinh viên", "Đánh giá cá nhân", "Báo cáo mô hình"])
-    with batch:
-        try:
-            batch_view(model, thresholds, folder, digest, defaults)
-        except (ValueError, TypeError, OSError) as exc:
-            st.error(str(exc))
-    with single:
-        single_view(model, thresholds, defaults, options, digest)
-    with report:
-        report_view(metadata, folder)
+
+    if model is None:
+        st.warning("No trained model found yet. Train first, then reload this app.")
+        st.code("python train_student_dropout.py --cv 5 --n-iter 24 --output-dir artifacts\nstreamlit run app/app.py", language="bash")
+        st.stop()
+
+    features = get_features(metadata, model)
+    _, _, cat_options, numeric_defaults = get_preprocessor_info(model)
+
+    tab_one, tab_batch, tab_report = st.tabs(["Single student", "Batch CSV", "Model report"])
+
+    with tab_one:
+        st.subheader("Single-student prediction")
+        st.info("Use raw dataset codes. For a clean demo, copy one real row from the UCI/Kaggle CSV.")
+        single_df = render_single_form(features, cat_options, numeric_defaults)
+        if st.button("Predict", type="primary"):
+            result = predict_df(model, single_df, features)
+            st.success(f"Prediction: {result.loc[0, 'prediction']}")
+            proba_cols = [c for c in result.columns if c.startswith("prob_")]
+            if proba_cols:
+                chart = result[proba_cols].rename(columns=lambda c: c.replace("prob_", "")).T
+                chart.columns = ["probability"]
+                st.bar_chart(chart)
+                st.dataframe(chart.style.format({"probability": "{:.2%}"}))
+
+    with tab_batch:
+        st.subheader("Batch prediction")
+        template = pd.DataFrame([{c: numeric_defaults.get(c, 0) for c in features}])
+        for c, opts in cat_options.items():
+            if c in template.columns and opts:
+                template.loc[0, c] = opts[0]
+        st.download_button("Download CSV template", template.to_csv(index=False), "student_dropout_input_template.csv")
+
+        csv_file = st.file_uploader("Upload CSV", type=["csv"], key="batch_csv")
+        if csv_file is not None:
+            try:
+                batch_df = pd.read_csv(csv_file)
+                pred_df = predict_df(model, batch_df, features)
+                st.dataframe(pred_df.head(100))
+                st.download_button("Download predictions", pred_df.to_csv(index=False), "student_dropout_predictions.csv")
+            except Exception as exc:
+                st.error(str(exc))
+
+    with tab_report:
+        st.subheader("Model report")
+        if metadata:
+            st.write("Dataset source:", metadata.get("dataset_source", "unknown"))
+            st.write("Dataset shape:", metadata.get("dataset_shape", "unknown"))
+            st.write("Final feature setting:", metadata.get("final_feature_setting", "unknown"))
+            if "test_metrics" in metadata:
+                metrics = metadata["test_metrics"]
+                cols = st.columns(3)
+                for i, key in enumerate(["accuracy", "balanced_accuracy", "macro_f1", "macro_recall", "dropout_recall"]):
+                    if key in metrics:
+                        cols[i % 3].metric(key.replace("_", " ").title(), f"{float(metrics[key]):.3f}")
+            with st.expander("Metadata JSON"):
+                st.json(metadata)
+        else:
+            st.info("Metadata JSON not available.")
+
+        for image_name in ["model_comparison_cv.png", "confusion_matrix_semester1.png", "permutation_importance_semester1.png"]:
+            path = ARTIFACT_DIR / image_name
+            if path.exists():
+                st.image(str(path), caption=image_name, use_container_width=True)
 
 
 if __name__ == "__main__":

@@ -108,18 +108,7 @@ notebooks/IT3190_student_dropout_full.ipynb
 
 The notebook contains the complete experiment workflow for local or Kaggle execution.
 
-## Semester-1 alerts and Streamlit demo
-
-Run from the repo root after installing requirements. This command fits the progress report Random Forest, selects thresholds on training folds, evaluates the holdout and prepares the app.
-
-```bash
-python experiments_step3_threshold.py
-python -m streamlit run app/app.py
-```
-
-See the [setup and demo guide](app/README.md) for Windows commands, the [report](reports/REPORT_OUTLINE.md) for error analysis and [results](reports/step3) for plots and summary tables. Run `python -m unittest -v test_threshold test_streamlit` after generating the model. The app prefers `artifacts/step3/` and uses the original model only when no step 3 model is available.
-
-## Original model demo without alert thresholds
+## Streamlit demo
 Run the training pipeline first so that `artifacts/` contains the trained model and metadata.
 
 Then launch:
