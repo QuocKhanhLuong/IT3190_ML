@@ -312,55 +312,17 @@
       border-left-color: #16a34a;
     }
 
-    /* Highlighted placeholder boxes for pending teammate sections */
-    .placeholder-box {
-      background: #fffbeb;
-      border: 2px dashed #d97706;
-      border-radius: 6px;
-      padding: 10px 12px;
-      margin: 8px 0 12px 0;
-      break-inside: avoid;
-      page-break-inside: avoid;
+    table.comparison th, table.comparison td { padding: 2.5px 5px; line-height: 1.31; }
+    table.comparison code { font-size: 8.1pt; }
+    .demo-shot img { max-height: none; width: 100%; }
+    @media print {
+      .demo-shot img { height: 251px; object-fit: cover; object-position: 50% 83%; }
     }
-    .placeholder-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      padding-bottom: 4px;
-      border-bottom: 1px dashed #fcd34d;
+    @page {
+      @bottom-left { content: "IT3190   /   NHÓM 20"; color: #64748b; font: 8pt "Segoe UI"; }
+      @bottom-right { content: counter(page) "  /  " counter(pages); color: #64748b; font: 8pt "Segoe UI"; }
     }
-    .placeholder-badge {
-      display: inline-block;
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #f59e0b;
-      font-size: 8.2pt;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 4px;
-      text-transform: uppercase;
-    }
-    .placeholder-owner {
-      font-size: 8.4pt;
-      font-weight: 700;
-      color: #b45309;
-    }
-    .placeholder-box p, .placeholder-box li {
-      font-size: 8.8pt;
-      color: #78350f;
-    }
-    .placeholder-img-slot {
-      border: 1.5px dashed #f59e0b;
-      background: #ffffff;
-      border-radius: 4px;
-      padding: 14px 10px;
-      text-align: center;
-      color: #b45309;
-      font-size: 8.6pt;
-      font-weight: 600;
-      margin-top: 6px;
-    }
+    @page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
 
     .badge {
       display: inline-block;
@@ -391,7 +353,7 @@
 
     <div class="report-title-main">
       <div class="doc-kind">Báo cáo Bài tập lớn Cuối kỳ — Nhóm 20 (Group 20)</div>
-      <h1>HỆ THỐNG CẢNH BÁO SỚM VỀ NGUY CƠ SINH VIÊN BỎ HỌC</h1>
+      <h1>HỆ THỐNG CẢNH BÁO SỚM<br>NGUY CƠ SINH VIÊN BỎ HỌC</h1>
       <div class="subtitle">(Early Warning System for Student Dropout and Academic Success Prediction)</div>
     </div>
 
@@ -1040,7 +1002,7 @@
     Để loại bỏ thiên lệch so sánh ở Báo cáo tiến độ, nhóm thực hiện tinh chỉnh siêu tham số đầy đủ cho cả <strong>Logistic Regression</strong> (24 cấu hình), <strong>Decision Tree</strong> (48 cấu hình, gồm cắt tỉa <code>ccp_alpha</code>) và <strong>Random Forest</strong> (24 cấu hình) trên cùng giao thức 5-fold Stratified CV ở cả hai kịch bản: trước hết trên <strong>bộ đặc trưng gốc (24 / 30 biến)</strong>, sau đó kiểm chứng thêm khi <strong>đồng bộ +2 biến tỷ lệ HK1 cốt lõi từ Mục 1</strong> (<code>--fe-mode core</code>, 32 biến).
   </p>
 
-  <table class="data-table">
+  <table class="data-table comparison">
     <thead>
       <tr>
         <th class="left">Kịch bản</th>
@@ -1113,7 +1075,7 @@
     </tbody>
   </table>
 
-  <table class="data-table">
+  <table class="data-table comparison">
     <thead>
       <tr>
         <th class="left">Đồng bộ Mục 1 (<code>--fe-mode core</code>: 32 biến HK1)</th>
@@ -1237,31 +1199,30 @@
   </p>
 
   <!-- ==================== CHƯƠNG 5 ==================== -->
-  <h2>Chương 5. Hệ thống hỗ trợ quyết định trên Streamlit</h2>
-  <p>
-    Nhóm đã xây dựng ứng dụng web tại <code>app/app.py</code> kết nối trực tiếp với pipeline huấn luyện hoàn chỉnh (<code>artifacts/student_dropout_semester1_rf.joblib</code>) và siêu dữ liệu (<code>artifacts/metrics_and_metadata.json</code>), khởi chạy bằng lệnh <code>streamlit run app/app.py</code>. Do toàn bộ bước tiền xử lý (<code>SimpleImputer</code>, <code>StandardScaler</code>, <code>OneHotEncoder</code>) được đóng gói bên trong pipeline, giao diện đọc tự động danh sách đặc trưng, giá trị mặc định và danh mục hợp lệ trực tiếp từ mô hình đã fit.
-  </p>
-  <ul>
-    <li><strong>Phân hệ 1 — Dự đoán từng sinh viên (Single student):</strong> Tổ chức biểu mẫu nhập liệu thành 3 nhóm trực quan (<em>Thông tin đầu vào &amp; gia đình</em>, <em>Kết quả học tập HK1</em>, <em>Bối cảnh kinh tế</em>), xuất nhãn dự đoán cùng biểu đồ cột xác suất 3 lớp <code>Dropout / Enrolled / Graduate</code>.</li>
-    <li><strong>Phân hệ 2 — Dự đoán hàng loạt (Batch CSV):</strong> Cung cấp nút tải tệp CSV mẫu chuẩn cấu trúc, cho phép cố vấn học tập tải lên danh sách cả lớp/khóa để suy diễn hàng loạt và tải xuống kết quả kèm xác suất từng lớp.</li>
-    <li><strong>Phân hệ 3 — Báo cáo mô hình (Model report):</strong> Hiển thị nguồn dữ liệu, cấu hình huấn luyện, các chỉ số đánh giá trên tập Test và các biểu đồ phân tích trực quan.</li>
-  </ul>
-
-  <div class="placeholder-box">
-    <div class="placeholder-header">
-      <span class="placeholder-badge">Chờ cập nhật từ Mục 4</span>
-      <span class="placeholder-owner">Phụ trách: Cả nhóm (Nâng cấp Streamlit &amp; Kịch bản demo)</span>
-    </div>
-    <p>
-      <strong>Tính năng nâng cấp cần bổ sung &amp; minh họa:</strong> Phân tầng và bộ lọc danh sách sinh viên theo mức độ rủi ro (<strong>Cao / Trung bình / Thấp</strong>) dựa trên xác suất <code>prob_Dropout</code> và ngưỡng cảnh báo tối ưu &tau;<sup>*</sup> trên tab Batch CSV.
-    </p>
-    <div class="placeholder-img-slot">
-      [CHỜ CHÈN ẢNH CHỤP MÀN HÌNH STREAMLIT: (1) Dự đoán đơn lẻ + xác suất rủi ro &amp; (2) Bảng Batch CSV đã lọc theo mức độ rủi ro Cao / Trung bình / Thấp]
-    </div>
+  <h2 class="section-break">Chương 5. Hệ thống hỗ trợ quyết định trên Streamlit</h2>
+  <p>Ứng dụng sử dụng cùng mô hình và ngưỡng với mục 4.4. Khi mở trang, hệ thống kiểm tra mã SHA-256 của mô hình với tệp cấu hình để tránh áp dụng nhầm ngưỡng. Điểm Dropout được so sánh với hai mốc trước khi làm tròn để hiển thị.</p>
+  <table class="data-table">
+    <thead><tr><th class="left">Mức rủi ro</th><th>Điểm Dropout</th><th>Hồ sơ kiểm tra</th><th class="left">Gợi ý cho cố vấn</th></tr></thead>
+    <tbody>
+      <tr><td class="left"><strong>Cao</strong></td><td>≥ 30%</td><td>333</td><td class="left">Ưu tiên liên hệ để tìm hiểu nhu cầu hỗ trợ.</td></tr>
+      <tr><td class="left">Trung bình</td><td>Từ 21% đến dưới 30%</td><td>147</td><td class="left">Theo dõi thêm kết quả học tập.</td></tr>
+      <tr><td class="left">Thấp</td><td>Dưới 21%</td><td>405</td><td class="left">Tiếp tục theo dõi định kỳ.</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Đánh giá cá nhân.</strong> Người dùng nhập kết quả học kỳ 1, thông tin nhập học và bối cảnh. Giao diện hiển thị điểm của cả ba lớp, nhãn có điểm cao nhất và mức rủi ro. Các giá trị mặc định lấy từ tập huấn luyện.</p>
+  <div class="fig-box demo-shot">
+    <img src="step3/streamlit_single.jpg" alt="Đánh giá cá nhân trong Streamlit với xác suất Dropout 13,92%">
+    <div class="fig-caption">Hình 5.1. Với giá trị mặc định của biểu mẫu, điểm Dropout là 13,92%, thuộc mức thấp.</div>
   </div>
+  <p><strong>Danh sách sinh viên.</strong> Cố vấn tải CSV hoặc dùng 40 hồ sơ mẫu. Bảng xếp theo điểm Dropout giảm dần, giữ nhãn gốc và cho phép xuất đúng các dòng sau khi lọc. Một hồ sơ có nhãn gốc Enrolled vẫn được cảnh báo nếu điểm Dropout đạt 30%.</p>
+  <div class="fig-box demo-shot">
+    <img src="step3/streamlit_batch.jpg" alt="Bộ lọc Trung bình đang hiển thị 3 trong 40 hồ sơ mẫu">
+    <div class="fig-caption">Hình 5.2. Lọc mức trung bình cho 3 trong 40 hồ sơ mẫu. Tệp CSV tải xuống có đúng 3 dòng dữ liệu.</div>
+  </div>
+  <p><strong>Báo cáo mô hình.</strong> Tab này đối chiếu Recall, Precision, F1, số ca bỏ sót và báo nhầm trên 885 hồ sơ kiểm tra. Điểm rủi ro chưa được hiệu chỉnh xác suất. Cố vấn cần trao đổi với sinh viên trước khi quyết định hỗ trợ.</p>
 
   <!-- ==================== CHƯƠNG 6 ==================== -->
-  <h2>Chương 6. Khó khăn, Giải pháp và Hạn chế</h2>
+  <h2 class="section-break">Chương 6. Khó khăn, Giải pháp và Hạn chế</h2>
 
   <table class="data-table">
     <thead>
@@ -1350,8 +1311,8 @@
       <tr>
         <td>5</td>
         <td class="left"><strong>Đặng Hoàng Minh</strong> (20235777)</td>
-        <td class="left">Phối hợp thực nghiệm Mục 3 (Đường cong Precision–Recall &amp; Phân tích lỗi False Negatives) và chuẩn bị kịch bản demo trực tiếp.</td>
-        <td><span class="badge badge-amber">Đang triển khai</span></td>
+        <td class="left">Phối hợp tối ưu ngưỡng Dropout, phân tích lỗi và viết mục 4.4. Nâng cấp bộ lọc rủi ro, xuất CSV, kiểm thử Streamlit, viết Chương 5 và chuẩn bị kịch bản demo.</td>
+        <td><span class="badge badge-green">Đã hoàn thành</span></td>
       </tr>
     </tbody>
   </table>
