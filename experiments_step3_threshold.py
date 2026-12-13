@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import joblib
 import matplotlib
@@ -11,6 +12,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import requests
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import (ConfusionMatrixDisplay, classification_report, confusion_matrix,
                              precision_recall_curve, f1_score, accuracy_score)
@@ -18,7 +20,31 @@ from sklearn.model_selection import StratifiedKFold, cross_val_predict, train_te
 
 from app.risk import classify, LABELS
 from experiments_step1_fe_imbalance import BASELINE_RF_PARAMS, COL_APPROVED
-from train_student_dropout import RANDOM_STATE, TARGET_COL, make_pipeline, get_feature_sets, load_dataset
+from train_student_dropout import (
+    RANDOM_STATE, TARGET_COL, find_local_dataset, get_feature_sets, load_dataset, make_pipeline,
+)
+
+
+def load_step3_dataset(data):
+    """Use the team's CSV reader for both local and official UCI data."""
+    if data and not Path(data).is_file():
+        raise FileNotFoundError(f"Dataset specified by --data does not exist: {data}")
+    if find_local_dataset(data) is not None:
+        return load_dataset(data)
+
+    url = "https://archive.ics.uci.edu/static/public/697/data.csv"
+    try:
+        response = requests.get(url, timeout=60)
+        response.raise_for_status()
+    except requests.RequestException as exc:
+        raise RuntimeError(f"Cannot download UCI 697. Save {url} locally and pass --data PATH.") from exc
+    with TemporaryDirectory() as folder:
+        csv_path = Path(folder) / "data.csv"
+        csv_path.write_bytes(response.content)
+        df, _ = load_dataset(str(csv_path))
+    if df.shape != (4424, 37):
+        raise ValueError(f"Unexpected UCI 697 dataset shape: {df.shape}")
+    return df, url
 
 
 def select_thresholds(y, scores):
@@ -98,7 +124,7 @@ def audit(y, predictions, X, dest):
 
 
 def run(data, dest):
-    df, source = load_dataset(data)
+    df, source = load_step3_dataset(data)
     features = get_feature_sets(df)["semester1"]
     if len(features) != 30 or set(df[TARGET_COL]) != set(LABELS):
         raise ValueError("Expected UCI 697 with 30 Semester-1 features and three target classes.")

@@ -16,7 +16,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe experiments_step3_threshold.py
 ```
 
-Script ưu tiên dữ liệu cục bộ rồi mới dùng ucimlrepo. Nếu gặp lỗi chứng chỉ khi tải tự động, tải [CSV chính thức từ UCI](https://archive.ics.uci.edu/static/public/697/data.csv) và lưu ở `data/dataset.csv`. Có thể tải và chạy bằng PowerShell như sau.
+Script mục 3 ưu tiên CSV cục bộ. Nếu chưa có dữ liệu, script tải [CSV chính thức từ UCI](https://archive.ics.uci.edu/static/public/697/data.csv) qua HTTPS vào thư mục tạm. Để dùng lại khi ngoại tuyến, lưu tệp ở `data/dataset.csv`. Có thể tải và chạy bằng PowerShell như sau.
 
 ```powershell
 New-Item -ItemType Directory -Path data -Force
