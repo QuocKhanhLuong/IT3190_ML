@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Group20_FinalReport - IT3190 - Hệ thống cảnh báo sớm nguy cơ sinh viên bỏ học</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 14mm 14mm 16mm 14mm;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 9.8pt;
+      line-height: 1.48;
+      color: #1e293b;
+      background: #ffffff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Running-style section header on cover/body */
+    .cover-page {
+      border: 1px solid #cbd5e1;
+      border-top: 5px solid #1e3a8a;
+      border-radius: 6px;
+      padding: 20px 22px;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 42%);
+      page-break-after: always;
+      break-after: page;
+    }
+    .uni-banner {
+      text-align: center;
+      border-bottom: 2px solid #1e3a8a;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+    .uni-name {
+      font-size: 11.5pt;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+    .school-name {
+      font-size: 10pt;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+    .course-tag {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 4px 12px;
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 700;
+      font-size: 9pt;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .report-title-main {
+      text-align: center;
+      margin: 18px 0 16px 0;
+    }
+    .report-title-main .doc-kind {
+      font-size: 11pt;
+      font-weight: 700;
+      color: #2563eb;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .report-title-main h1 {
+      font-size: 16.5pt;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+    .report-title-main .subtitle {
+      font-size: 10.5pt;
+      font-weight: 600;
+      color: #475569;
+      font-style: italic;
+    }
+
+    .cover-meta {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+      margin: 14px 0 16px 0;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      font-size: 9.2pt;
+    }
+    .members-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 5px;
+      font-size: 9pt;
+    }
+    .members-table td {
+      padding: 2.5px 4px;
+      vertical-align: top;
+    }
+    .meta-info-list div {
+      margin-bottom: 5px;
+    }
+
+    .exec-summary {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid #1e3a8a;
+      border-radius: 5px;
+      padding: 11px 14px;
+      margin-top: 10px;
+      font-size: 9.2pt;
+    }
+    .exec-summary-title {
+      font-weight: 800;
+      color: #1e3a8a;
+      text-transform: uppercase;
+      font-size: 9.4pt;
+      margin-bottom: 5px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+    .kpi-val {
+      font-size: 12.5pt;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+    .kpi-lbl {
+      font-size: 7.8pt;
+      color: #475569;
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+    .cover-footer {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 9pt;
+      color: #475569;
+      font-weight: 600;
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 10px;
+    }
+
+    /* Flowing report headings and typography */
+    .doc-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 8pt;
+      color: #64748b;
+      font-weight: 700;
+      border-bottom: 1.5px solid #1e3a8a;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      font-size: 12pt;
+      color: #1e3a8a;
+      border-bottom: 2px solid #dbeafe;
+      padding-bottom: 3px;
+      margin-top: 14px;
+      margin-bottom: 7px;
+      font-weight: 800;
+      text-transform: uppercase;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 10.3pt;
+      color: #0f172a;
+      margin-top: 10px;
+      margin-bottom: 5px;
+      font-weight: 700;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    p {
+      margin-bottom: 6px;
+      text-align: justify;
+    }
+    ul, ol {
+      margin-left: 18px;
+      margin-bottom: 7px;
+    }
+    li {
+      margin-bottom: 3px;
+      text-align: justify;
+    }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.6pt;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #0f172a;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 7px 0 10px 0;
+      font-size: 8.5pt;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    table.data-table th, table.data-table td {
+      border: 1px solid #cbd5e1;
+      padding: 4.5px 6px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    table.data-table th {
+      background-color: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+    table.data-table td.left, table.data-table th.left {
+      text-align: left;
+    }
+    tr.highlight {
+      background-color: #f0fdf4;
+      font-weight: 700;
+    }
+    tr.sub-highlight {
+      background-color: #f8fafc;
+      font-weight: 600;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: start;
+      margin: 6px 0 8px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .fig-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      padding: 6px;
+      text-align: center;
+      background: #ffffff;
+      margin: 6px 0 9px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .fig-box img {
+      max-width: 100%;
+      max-height: 270px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+    .two-col .fig-box {
+      margin: 0;
+    }
+    .two-col .fig-box img {
+      max-height: 215px;
+    }
+    .fig-caption {
+      font-size: 8.2pt;
+      color: #475569;
+      margin-top: 4px;
+      font-style: italic;
+      line-height: 1.3;
+    }
+
+    .callout {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #2563eb;
+      border-radius: 4px;
+      padding: 7px 10px;
+      font-size: 9pt;
+      margin: 7px 0 9px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .callout-green {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      border-left-color: #16a34a;
+    }
+
+    /* Highlighted placeholder boxes for pending teammate sections */
+    .placeholder-box {
+      background: #fffbeb;
+      border: 2px dashed #d97706;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin: 8px 0 12px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .placeholder-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed #fcd34d;
+    }
+    .placeholder-badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      font-size: 8.2pt;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .placeholder-owner {
+      font-size: 8.4pt;
+      font-weight: 700;
+      color: #b45309;
+    }
+    .placeholder-box p, .placeholder-box li {
+      font-size: 8.8pt;
+      color: #78350f;
+    }
+    .placeholder-img-slot {
+      border: 1.5px dashed #f59e0b;
+      background: #ffffff;
+      border-radius: 4px;
+      padding: 14px 10px;
+      text-align: center;
+      color: #b45309;
+      font-size: 8.6pt;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 7.8pt;
+      font-weight: 700;
+    }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+
+    .section-break {
+      page-break-before: always;
+      break-before: page;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== TRANG BÌA ==================== -->
+  <section class="cover-page">
+    <div class="uni-banner">
+      <div class="uni-name">ĐẠI HỌC BÁCH KHOA HÀ NỘI</div>
+      <div class="school-name">TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG</div>
+      <div class="course-tag">Học phần: IT3190 — Nhập môn Học máy và Khai phá dữ liệu</div>
+    </div>
+
+    <div class="report-title-main">
+      <div class="doc-kind">Báo cáo Bài tập lớn Cuối kỳ — Nhóm 20 (Group 20)</div>
+      <h1>HỆ THỐNG CẢNH BÁO SỚM VỀ NGUY CƠ HỌC SINH BỎ HỌC</h1>
+      <div class="subtitle">(Early Warning System for Student Dropout and Academic Success Prediction)</div>
+    </div>
+
+    <div class="cover-meta">
+      <div>
+        <strong>Thành viên nhóm thực hiện:</strong>
+        <table class="members-table">
+          <tr>
+            <td>1. <strong>Lương Quốc Khánh</strong></td>
+            <td>20235754</td>
+            <td><em>(Nhóm trưởng)</em></td>
+          </tr>
+          <tr>
+            <td>2. <strong>Nguyễn Tuấn Thành</strong></td>
+            <td>20235833</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>3. <strong>Nguyễn Trọng Hoàng</strong></td>
+            <td>20235725</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>4. <strong>Cao Anh</strong></td>
+            <td>20235636</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>5. <strong>Đặng Hoàng Minh</strong></td>
+            <td>20235777</td>
+            <td></td>
+          </tr>
+        </table>
+      </div>
+      <div class="meta-info-list">
+        <div><strong>Mã nguồn GitHub:</strong><br>
+          <a href="https://github.com/QuocKhanhLuong/IT3190_ML" style="color:#1d4ed8; font-weight:700;">github.com/QuocKhanhLuong/IT3190_ML</a>
+        </div>
+        <div><strong>Bộ dữ liệu:</strong> UCI ML Repository (ID 697) — 4.424 sinh viên</div>
+        <div><strong>Bài toán:</strong> Phân loại 3 lớp (<code>Dropout / Enrolled / Graduate</code>)</div>
+        <div><strong>Thuật toán:</strong> Logistic Regression, Decision Tree, Random Forest</div>
+        <div><strong>Triển khai:</strong> Ứng dụng hỗ trợ quyết định Streamlit</div>
+      </div>
+    </div>
+
+    <div class="exec-summary">
+      <div class="exec-summary-title">Tóm tắt kết quả thực hiện (Executive Summary)</div>
+      <p>
+        Đề tài xây dựng một quy trình Học máy cổ điển hoàn chỉnh (<em>reproducible scikit-learn pipeline</em>) nhằm dự đoán sớm nguy cơ bỏ học của sinh viên đại học dưới dạng công cụ hỗ trợ ra quyết định cho cố vấn học tập. Toàn bộ thực nghiệm được thiết kế theo <strong>02 kịch bản chống rò rỉ dữ liệu</strong>: <code>Admission-only</code> (24 đặc trưng lúc nhập học) và <code>Semester-1 Early Warning</code> (30 đặc trưng có kết quả Học kỳ 1, loại bỏ hoàn toàn biến Học kỳ 2).
+      </p>
+      <p>
+        Trong giai đoạn cuối kỳ, nhóm đã mở rộng từ nền tảng Báo cáo tiến độ với: (1) <strong>Feature Engineering học vụ HK1 &amp; Xử lý mất cân bằng lớp</strong> (<code>sem1_pass_rate</code>, <code>sem1_eval_rate</code>, SMOTE vs. Class Weight), (2) <strong>Tinh chỉnh siêu tham số toàn diện &amp; đối sánh công bằng</strong> cho cả Logistic Regression, Decision Tree và Random Forest trên cùng giao thức 5-fold Stratified CV, (3) <strong>Tối ưu ngưỡng cảnh báo Dropout &amp; Phân tích lỗi</strong> <em>[đang cập nhật từ Mục 3]</em>, và (4) <strong>Ứng dụng web Streamlit</strong> phục vụ dự đoán đơn lẻ, hàng loạt và phân tầng rủi ro.
+      </p>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-val">+11,19%</div>
+          <div class="kpi-lbl">Tăng Test Accuracy khi thêm HK1 (59,89% &rarr; 71,07%)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">0,6801</div>
+          <div class="kpi-lbl">Test Macro-F1 sau FE mở rộng + Class Weight (Acc 72,88%)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">0,6972</div>
+          <div class="kpi-lbl">CV Macro-F1 cao nhất (Tuned RF + FE cốt lõi, Test 0,6690)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">Top 1 &amp; 2</div>
+          <div class="kpi-lbl">Tín chỉ đạt HK1 &amp; Học phí đúng hạn là tín hiệu mạnh nhất</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cover-footer">
+      Hà Nội, tháng 12 năm 2026 &bull; Nhóm 20 &bull; IT3190 — Trường CNTT&amp;TT, ĐHBK Hà Nội
+    </div>
+  </section>
+
+  <!-- ==================== CHƯƠNG 1 ==================== -->
+  <div class="doc-top-bar">
+    <span>IT3190 — Nhóm 20: Hệ thống cảnh báo sớm nguy cơ sinh viên bỏ học</span>
+    <span>Báo cáo cuối kỳ</span>
+  </div>
+
+  <h2>Chương 1. Giới thiệu và Phát biểu bài toán</h2>
+
+  <h3>1.1. Bối cảnh thực tiễn và Mục tiêu đề tài</h3>
+  <p>
+    Tình trạng sinh viên bỏ học giữa chừng (<em>student dropout</em>) gây tổn thất lớn về thời gian, tài chính cho người học, gia đình và ảnh hưởng trực tiếp tới hiệu quả đào tạo của cơ sở giáo dục đại học. Trong thực tế quản lý đào tạo, các biện pháp tư vấn học tập, gia hạn học phí hoặc cấp học bổng chỉ phát huy hiệu quả khi những sinh viên có nguy cơ cao được nhận diện <strong>đủ sớm</strong> — lý tưởng là ngay sau khi kết thúc học kỳ đầu tiên.
+  </p>
+  <p>
+    Mục tiêu của đề tài là xây dựng một <strong>hệ thống học máy cảnh báo sớm</strong> (<em>Early Warning System</em>) dự đoán trạng thái học tập tương lai của sinh viên. Hệ thống được định vị là <strong>công cụ hỗ trợ ra quyết định (decision-support system)</strong> cho cố vấn học tập và phòng công tác sinh viên ưu tiên nguồn lực can thiệp, tuyệt đối không dùng để tự động ra quyết định đình chỉ hay xếp loại học vụ.
+  </p>
+
+  <h3>1.2. Phát biểu bài toán học máy và Câu hỏi nghiên cứu</h3>
+  <p>
+    Bài toán được mô hình hóa dưới dạng <strong>phân loại đa lớp có giám sát (Supervised Multi-class Classification)</strong>. Cho vectơ đặc trưng đầu vào <b>x</b><sub><i>i</i></sub> của sinh viên thứ <i>i</i>, mô hình học hàm ánh xạ dự đoán nhãn trạng thái học tập cuối khóa <i>y<sub>i</sub></i> &isin; {<code>Dropout</code> (Bỏ học), <code>Enrolled</code> (Đang theo học), <code>Graduate</code> (Tốt nghiệp)} cùng phân phối xác suất hậu nghiệm <i>P</i>(<i>y<sub>i</sub></i> = <i>c</i> | <b>x</b><sub><i>i</i></sub>) để phục vụ đánh giá mức độ rủi ro.
+  </p>
+
+  <div class="callout">
+    <strong>Câu hỏi nghiên cứu trọng tâm (nhất quán xuyên suốt Đề xuất &rarr; Báo cáo tiến độ &rarr; Báo cáo cuối kỳ):</strong><br>
+    <em>Kết quả học tập của Học kỳ 1 cải thiện như thế nào đối với độ chính xác dự đoán và khả năng phát hiện sớm sinh viên có nguy cơ bỏ học so với việc chỉ sử dụng thông tin tại thời điểm nhập học?</em>
+  </div>
+
+  <h3>1.3. Thiết kế 02 kịch bản thực nghiệm chống rò rỉ dữ liệu</h3>
+  <p>Để trả lời định lượng câu hỏi nghiên cứu trên và đảm bảo không xảy ra rò rỉ thông tin tương lai (<em>data leakage</em>), nhóm thiết kế 02 kịch bản độc lập:</p>
+  <ul>
+    <li><strong>Kịch bản 1 — Admission-only (Dự đoán tại thời điểm nhập học — 24 đặc trưng gốc):</strong> Chỉ sử dụng thông tin nhân khẩu học, hoàn cảnh gia đình, kinh tế - xã hội, điểm xét tuyển đầu vào và bối cảnh kinh tế vĩ mô; loại bỏ toàn bộ 12 biến kết quả học tập của Học kỳ 1 và Học kỳ 2.</li>
+    <li><strong>Kịch bản 2 — Semester-1 Early Warning (Cảnh báo sớm sau Học kỳ 1 — 30 đặc trưng gốc / 32–35 đặc trưng sau FE):</strong> Kết hợp 24 đặc trưng lúc nhập học với 06 đặc trưng học tập Học kỳ 1 (và các đặc trưng tỷ lệ tạo thêm từ Học kỳ 1 ở Mục 1). Toàn bộ 06 đặc trưng của Học kỳ 2 vẫn bị <strong>loại bỏ hoàn toàn</strong> vì ở thời điểm kết thúc năm nhất thì cơ hội can thiệp sớm đã qua.</li>
+  </ul>
+
+  <!-- ==================== CHƯƠNG 2 ==================== -->
+  <h2>Chương 2. Tập dữ liệu và Quy trình tiền xử lý</h2>
+
+  <h3>2.1. Tổng quan bộ dữ liệu và Phân bố nhãn</h3>
+  <p>
+    Nhóm sử dụng bộ dữ liệu chuẩn <strong>"Predict Students' Dropout and Academic Success"</strong> công bố bởi Realinho et al. (2022) trên kho dữ liệu <em>UCI Machine Learning Repository (ID: 697)</em> / bản sao Kaggle (<code>mattop/predict-students-dropout-and-academic-success</code>). Bộ dữ liệu tổng hợp hồ sơ của <strong>4.424 sinh viên</strong> thuộc nhiều ngành đào tạo đại học khác nhau tại một trường đại học ở Bồ Đào Nha, gồm <strong>36 thuộc tính đầu vào</strong> và 01 cột nhãn <code>Target</code>.
+  </p>
+  <p>
+    Kiểm tra chất lượng dữ liệu cho thấy bộ dữ liệu rất sạch: <strong>0 giá trị khuyết thiếu</strong> (<code>missing = 0</code>) và <strong>0 bản ghi trùng lặp</strong> (<code>duplicates = 0</code>). Tuy nhiên, phân bố 3 nhãn mục tiêu bị <strong>mất cân bằng rõ rệt</strong>: lớp đa số <code>Graduate</code> chiếm gần một nửa (49,93%), trong khi lớp thiểu số trung gian <code>Enrolled</code> chỉ chiếm 17,95%.
+  </p>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th class="left">Nhãn (<code>Target</code>)</th>
+        <th class="left">Ý nghĩa trạng thái học tập</th>
+        <th>Tổng số mẫu</th>
+        <th>Tỷ lệ (%)</th>
+        <th>Tập Train (80%)</th>
+        <th>Tập Test (20%)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="left"><strong>Graduate</strong></td>
+        <td class="left">Đã tốt nghiệp đúng/đạt chuẩn chương trình</td>
+        <td>2.209</td>
+        <td>49,93%</td>
+        <td>1.767</td>
+        <td>442</td>
+      </tr>
+      <tr>
+        <td class="left"><strong>Dropout</strong></td>
+        <td class="left">Bỏ học giữa chừng (lớp mục tiêu cảnh báo sớm)</td>
+        <td>1.421</td>
+        <td>32,12%</td>
+        <td>1.137</td>
+        <td>284</td>
+      </tr>
+      <tr>
+        <td class="left"><strong>Enrolled</strong></td>
+        <td class="left">Vẫn đang theo học tại thời điểm kết thúc quan sát</td>
+        <td>794</td>
+        <td>17,95%</td>
+        <td>635</td>
+        <td>159</td>
+      </tr>
+      <tr class="highlight">
+        <td class="left">Tổng cộng</td>
+        <td class="left">Chia phân tầng (<code>stratify=y</code>, <code>random_state=42</code>)</td>
+        <td>4.424</td>
+        <td>100,00%</td>
+        <td>3.539</td>
+        <td>885</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>2.2. Phân nhóm đặc trưng và Pipeline tiền xử lý</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th class="left" style="width: 24%;">Nhóm đặc trưng</th>
+        <th style="width: 10%;">Số biến</th>
+        <th class="left" style="width: 44%;">Thuộc tính tiêu biểu</th>
+        <th class="left" style="width: 22%;">Phạm vi sử dụng</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="left">Nhân khẩu &amp; Xét tuyển</td>
+        <td>10</td>
+        <td class="left"><code>Age at enrollment</code>, <code>Gender</code>, <code>Course</code>, <code>Admission grade</code>, <code>Application mode</code>, <code>Previous qualification (grade)</code></td>
+        <td class="left"><span class="badge badge-blue">Admission + Sem-1</span></td>
+      </tr>
+      <tr>
+        <td class="left">Kinh tế - Xã hội &amp; Học phí</td>
+        <td>11</td>
+        <td class="left"><code>Tuition fees up to date</code>, <code>Debtor</code>, <code>Scholarship holder</code>, <code>Displaced</code>, <code>Mother's/Father's qualification &amp; occupation</code></td>
+        <td class="left"><span class="badge badge-blue">Admission + Sem-1</span></td>
+      </tr>
+      <tr>
+        <td class="left">Kinh tế vĩ mô</td>
+        <td>3</td>
+        <td class="left"><code>Unemployment rate</code>, <code>Inflation rate</code>, <code>GDP</code></td>
+        <td class="left"><span class="badge badge-blue">Admission + Sem-1</span></td>
+      </tr>
+      <tr>
+        <td class="left">Kết quả học tập HK1</td>
+        <td>6</td>
+        <td class="left"><code>Curricular units 1st sem (credited / enrolled / evaluations / approved / grade / without evaluations)</code></td>
+        <td class="left"><span class="badge badge-green">Chỉ Semester-1</span></td>
+      </tr>
+      <tr>
+        <td class="left">Kết quả học tập HK2</td>
+        <td>6</td>
+        <td class="left"><code>Curricular units 2nd sem (...)</code></td>
+        <td class="left"><span class="badge badge-amber">Loại bỏ (chống rò rỉ)</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <ul>
+    <li><strong>Xử lý 18 cột mã định danh phân loại (Categorical):</strong> Dù được lưu dưới dạng số nguyên (ví dụ <code>Course</code>, <code>Application mode</code>, <code>Marital status</code>, nghề nghiệp/trình độ phụ huynh), các mã này mang tính danh nghĩa (<em>nominal</em>), không có quan hệ thứ tự số học. Nhóm điền khuyết dự phòng bằng <code>SimpleImputer(strategy="most_frequent")</code> và mã hóa bằng <code>OneHotEncoder(handle_unknown="ignore")</code>.</li>
+    <li><strong>Xử lý các cột biến số (Numerical):</strong> Bao gồm điểm xét tuyển, điểm HK1, số học phần đăng ký/đạt, chỉ số vĩ mô và các biến tỷ lệ tạo mới; được điền khuyết bằng <code>SimpleImputer(strategy="median")</code> và chuẩn hóa về phân phối chuẩn <code>StandardScaler()</code> (giúp Logistic Regression hội tụ ổn định).</li>
+    <li><strong>Đóng gói Pipeline chống rò rỉ:</strong> Toàn bộ bước tiền xử lý được đóng gói trong <code>ColumnTransformer</code> và <code>Pipeline</code> của <code>scikit-learn</code>, chỉ <code>fit</code> duy nhất trên các fold huấn luyện và tái sử dụng nguyên vẹn khi suy diễn trên tập Test và ứng dụng Streamlit.</li>
+  </ul>
+
+  <!-- ==================== CHƯƠNG 3 ==================== -->
+  <h2>Chương 3. Phương pháp nghiên cứu và Giao thức thực nghiệm</h2>
+
+  <h3>3.1. Các thuật toán phân loại được lựa chọn và tinh chỉnh</h3>
+  <p>Nhóm giữ nhất quán 04 mô hình học máy cổ điển trong toàn bộ quá trình nghiên cứu:</p>
+  <ol>
+    <li><strong>DummyClassifier (<code>strategy="most_frequent"</code>):</strong> Đường cơ sở (<em>naive baseline</em>) luôn dự đoán lớp đa số <code>Graduate</code>, giúp xác định ngưỡng sàn Accuracy (~49,93%) và Macro-F1 (~0,2220).</li>
+    <li><strong>Logistic Regression (Softmax đa lớp):</strong> Mô hình tuyến tính tính xác suất thuộc lớp <i>c</i> thông qua hàm Softmax. Để kiểm soát hiện tượng đa cộng tuyến và số chiều tăng cao sau <code>OneHotEncoder</code>, nhóm tinh chỉnh hệ số điều chuẩn nghịch đảo <i>C</i> (<i>C</i> nhỏ phạt trọng số mạnh) cùng hai chuẩn phạt <strong><i>L</i><sub>1</sub> (Lasso)</strong> — ép trọng số các biến nhiễu về đúng 0 — và <strong><i>L</i><sub>2</sub> (Ridge)</strong> thông qua bộ giải <code>solver="saga"</code> (<code>max_iter=5000</code>).</li>
+    <li><strong>Decision Tree:</strong> Mô hình phi tuyến dễ diễn giải dựa trên phân hoạch không gian đặc trưng theo độ bất thuần Gini hoặc Entropy. Do cây đơn rất dễ học thuộc dữ liệu huấn luyện (<em>overfitting</em>), nhóm kết hợp đồng thời <strong>tiền cắt tỉa</strong> (<code>max_depth</code>, <code>min_samples_leaf</code>, <code>min_samples_split</code>) và <strong>hậu cắt tỉa Cost-Complexity Pruning</strong> (<code>ccp_alpha</code>).</li>
+    <li><strong>Random Forest:</strong> Mô hình tập hợp (<em>Ensemble Bagging</em>) gồm nhiều cây quyết định huấn luyện trên các mẫu bootstrap và tập con đặc trưng ngẫu nhiên (<code>max_features</code>) tại mỗi nút tách, giúp giảm mạnh phương sai và nắm bắt tương tác phi tuyến phức tạp giữa yếu tố học vụ với tình trạng tài chính.</li>
+  </ol>
+
+  <h3>3.2. Các kỹ thuật cải tiến nâng cao trong giai đoạn cuối kỳ</h3>
+  <ul>
+    <li><strong>Mục 1 — Tạo đặc trưng mới (Feature Engineering) &amp; Xử lý mất cân bằng lớp:</strong> Xây dựng các đặc trưng tỷ lệ phản ánh hiệu suất học vụ HK1 gồm: <em>Tỷ lệ qua môn</em> <code>sem1_pass_rate = approved / enrolled</code>, <em>Tỷ lệ tham gia thi</em> <code>sem1_eval_rate = evaluations / enrolled</code>, cùng 03 biến mở rộng (<code>sem1_approval_per_eval</code>, <code>sem1_failed_units</code>, <code>sem1_no_eval_rate</code>), có xử lý an toàn trường hợp <code>enrolled = 0</code> trả về 0,0. Về mất cân bằng lớp, nhóm đối chứng <code>SMOTE</code>, <code>BorderlineSMOTE</code> (đặt chặt chẽ bên trong <code>imblearn.pipeline.Pipeline</code> để chỉ sinh mẫu giả trên từng fold huấn luyện) với các phương án tinh chỉnh <code>class_weight</code> (như <code>balanced</code> và trọng số tùy chỉnh).</li>
+    <li><strong>Mục 2 — Tinh chỉnh siêu tham số toàn diện &amp; đối sánh công bằng:</strong> Trong Báo cáo tiến độ, chỉ Random Forest được tối ưu bằng <code>RandomizedSearchCV</code>, còn Logistic Regression và Decision Tree mới chạy tham số mặc định. Nhóm khắc phục bằng cách triển khai quy trình tìm kiếm đồng nhất (<code>5-fold Stratified CV</code>, tối ưu <code>f1_macro</code>) cho cả 3 mô hình trên cả bộ dữ liệu gốc (24/30 biến) lẫn bộ có đồng bộ biến tỷ lệ HK1 (<code>--fe-mode core</code>, 32 biến).</li>
+    <li><strong>Mục 3 — Tối ưu ngưỡng cảnh báo (Threshold Tuning):</strong> Thay vì dùng ngưỡng <code>argmax</code> mặc định, phương pháp phân tích đường cong Precision–Recall của lớp <code>Dropout</code> từ xác suất dự đoán chéo (OOF) trên tập Train để chọn ngưỡng cảnh báo &tau;<sup>*</sup> nhằm nâng <strong>Dropout Recall &ge; 75–80%</strong>, giảm thiểu sinh viên bỏ học bị bỏ sót.</li>
+  </ul>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th class="left" style="width: 20%;">Thuật toán</th>
+        <th style="width: 18%;">Phương pháp tìm kiếm</th>
+        <th class="left" style="width: 62%;">Không gian siêu tham số khảo sát (trên tập Train 5-Fold CV)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="left"><strong>Logistic Regression</strong></td>
+        <td><code>GridSearchCV</code><br>(24 cấu hình &times; 5 fold)</td>
+        <td class="left"><code>C</code> &isin; {0,01; 0,1; 0,5; 1,0; 5,0; 10,0}; <code>penalty</code> &isin; {<code>l1</code>, <code>l2</code>} (<code>solver="saga"</code>); <code>class_weight</code> &isin; {<code>None</code>, <code>"balanced"</code>}</td>
+      </tr>
+      <tr>
+        <td class="left"><strong>Decision Tree</strong></td>
+        <td><code>RandomizedSearchCV</code><br>(48 cấu hình &times; 5 fold)</td>
+        <td class="left"><code>criterion</code> &isin; {<code>gini</code>, <code>entropy</code>}; <code>max_depth</code> &isin; {4, 6, 8, 10, 12, 16, None}; <code>min_samples_split</code> &isin; {2, 5, 10, 20}; <code>min_samples_leaf</code> &isin; {1, 2, 4, 8, 12, 20}; <code>ccp_alpha</code> &isin; {0,0; 0,0005; 0,001; 0,002; 0,005; 0,01}; <code>class_weight</code> &isin; {<code>None</code>, <code>"balanced"</code>}</td>
+      </tr>
+      <tr>
+        <td class="left"><strong>Random Forest</strong></td>
+        <td><code>RandomizedSearchCV</code><br>(24 cấu hình &times; 5 fold)</td>
+        <td class="left"><code>n_estimators</code> &isin; {200, 300, 500, 700}; <code>max_depth</code> &isin; {None, 8, 12, 16, 24}; <code>min_samples_split</code> &isin; {2, 5, 10}; <code>min_samples_leaf</code> &isin; {1, 2, 4}; <code>max_features</code> &isin; {<code>sqrt</code>, <code>log2</code>, 0,5}; <code>class_weight</code> &isin; {<code>None</code>, <code>"balanced"</code>, <code>"balanced_subsample"</code>}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>3.3. Giao thức thực nghiệm và Hệ thống độ đo</h3>
+  <p>
+    Dữ liệu được chia 1 lần duy nhất theo tỷ lệ <strong>80% Train (3.539 mẫu) / 20% Hold-out Test (885 mẫu)</strong> có phân tầng với <code>random_state=42</code>. Toàn bộ việc so sánh, ablation và chọn siêu tham số chỉ thực hiện trên <strong>5-Fold Stratified Cross-Validation</strong> của tập Train; tập Test được giữ kín hoàn toàn đến bước đánh giá cuối cùng. Hai độ đo chính là <strong>Macro-F1</strong> (đánh giá công bằng cả lớp thiểu số <code>Enrolled</code>) và <strong>Dropout Recall</strong> (đo tỷ lệ phát hiện đúng sinh viên thực sự bỏ học), đi kèm <em>Accuracy, Balanced Accuracy, Precision/Recall/F1 từng lớp, Ma trận nhầm lẫn</em> và <em>Permutation Importance</em>.
+  </p>
+
+  <!-- ==================== CHƯƠNG 4 ==================== -->
+  <h2 class="section-break">Chương 4. Kết quả thực nghiệm và Phân tích chuyên sâu</h2>
+
+  <h3>4.1. Đánh giá mô hình cơ sở và Tác động của kết quả Học kỳ 1</h3>
+  <p>
+    Bảng dưới đây trình bày kết quả 5-Fold CV của các mô hình cơ sở (tham số mặc định) và kết quả trên tập Hold-out Test của Random Forest đã tinh chỉnh ở hai kịch bản <code>Admission-only</code> và <code>Semester-1</code> (trên tập đặc trưng gốc).
+  </p>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th class="left">Kịch bản đặc trưng</th>
+        <th class="left">Mô hình cơ sở (Untuned Baseline)</th>
+        <th>CV Accuracy</th>
+        <th>CV Balanced Acc</th>
+        <th>CV Macro-F1</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="left" rowspan="4"><strong>Admission-only</strong><br><em>(24 đặc trưng gốc)</em></td>
+        <td class="left">Logistic Regression (<code>class_weight="balanced"</code>)</td>
+        <td>0,6007 &plusmn; 0,0176</td>
+        <td>0,5777 &plusmn; 0,0123</td>
+        <td><strong>0,5671 &plusmn; 0,0140</strong></td>
+      </tr>
+      <tr>
+        <td class="left">Random Forest (<code>n_estimators=300, balanced_subsample</code>)</td>
+        <td><strong>0,6547 &plusmn; 0,0077</strong></td>
+        <td>0,5333 &plusmn; 0,0098</td>
+        <td>0,5235 &plusmn; 0,0159</td>
+      </tr>
+      <tr>
+        <td class="left">Decision Tree (<code>max_depth=10, leaf=4, balanced</code>)</td>
+        <td>0,5227 &plusmn; 0,0223</td>
+        <td>0,5314 &plusmn; 0,0254</td>
+        <td>0,5065 &plusmn; 0,0224</td>
+      </tr>
+      <tr>
+        <td class="left">DummyClassifier (<code>most_frequent</code>)</td>
+        <td>0,4993 &plusmn; 0,0006</td>
+        <td>0,3333 &plusmn; 0,0000</td>
+        <td>0,2220 &plusmn; 0,0002</td>
+      </tr>
+      <tr>
+        <td class="left" rowspan="4"><strong>Semester-1 Early Warning</strong><br><em>(30 đặc trưng gốc)</em></td>
+        <td class="left">Logistic Regression (<code>class_weight="balanced"</code>)</td>
+        <td>0,7225 &plusmn; 0,0223</td>
+        <td><strong>0,6843 &plusmn; 0,0192</strong></td>
+        <td><strong>0,6788 &plusmn; 0,0208</strong></td>
+      </tr>
+      <tr>
+        <td class="left">Random Forest (<code>n_estimators=300, balanced_subsample</code>)</td>
+        <td><strong>0,7398 &plusmn; 0,0127</strong></td>
+        <td>0,6260 &plusmn; 0,0150</td>
+        <td>0,6277 &plusmn; 0,0186</td>
+      </tr>
+      <tr>
+        <td class="left">Decision Tree (<code>max_depth=10, leaf=4, balanced</code>)</td>
+        <td>0,6502 &plusmn; 0,0182</td>
+        <td>0,6218 &plusmn; 0,0229</td>
+        <td>0,6128 &plusmn; 0,0198</td>
+      </tr>
+      <tr>
+        <td class="left">DummyClassifier (<code>most_frequent</code>)</td>
+        <td>0,4993 &plusmn; 0,0006</td>
+        <td>0,3333 &plusmn; 0,0000</td>
+        <td>0,2220 &plusmn; 0,0002</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th class="left">Kịch bản (Random Forest đã tinh chỉnh)</th>
+        <th>Best CV Macro-F1</th>
+        <th>Test Acc</th>
+        <th>Balanced Acc</th>
+        <th>Test Macro-F1</th>
+        <th>Dropout Recall</th>
+        <th>Dropout F1</th>
+        <th>Enrolled F1</th>
+        <th>Graduate F1</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="left"><strong>1. Admission-only</strong> (24 biến)</td>
+        <td>0,5826</td>
+        <td>59,89%</td>
+        <td>55,95%</td>
+        <td>0,5553</td>
+        <td>60,92%</td>
+        <td>0,6168</td>
+        <td>0,3621</td>
+        <td>0,6871</td>
+      </tr>
+      <tr class="highlight">
+        <td class="left"><strong>2. Semester-1 Early Warning</strong> (30 biến)</td>
+        <td>0,6899</td>
+        <td>71,07%</td>
+        <td>66,45%</td>
+        <td>0,6613</td>
+        <td>68,31%</td>
+        <td>0,7212</td>
+        <td>0,4525</td>
+        <td>0,8101</td>
+      </tr>
+      <tr class="sub-highlight">
+        <td class="left"><strong>Mức cải thiện tuyệt đối (&Delta;)</strong></td>
+        <td><strong>+0,1073</strong></td>
+        <td><strong>+11,19%</strong></td>
+        <td><strong>+10,50%</strong></td>
+        <td><strong>+0,1060</strong></td>
+        <td><strong>+7,39%</strong></td>
+        <td><strong>+0,1044</strong></td>
+        <td><strong>+0,0904</strong></td>
+        <td><strong>+0,1230</strong></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="two-col">
+    <div class="fig-box">
+      <img src="../artifacts/model_comparison_cv.png" alt="So sánh CV cơ sở">
+      <div class="fig-caption">Hình 4.1: So sánh 5-fold CV Macro-F1 của các mô hình cơ sở ở 2 kịch bản.</div>
+    </div>
+    <div class="fig-box">
+      <img src="../artifacts/confusion_matrix_semester1.png" alt="Ma trận nhầm lẫn Semester-1">
+      <div class="fig-caption">Hình 4.2: Ma trận nhầm lẫn trên tập Test (Random Forest Semester-1 gốc).</div>
+    </div>
+  </div>
+
+  <p>
+    <strong>Nhận xét trả lời câu hỏi nghiên cứu:</strong> Khi chỉ dùng thông tin nhập học, Accuracy chỉ đạt <strong>59,89%</strong> và Macro-F1 đạt <strong>0,5553</strong> (vẫn vượt xa đường cơ sở Dummy 0,2220 nhưng độ bất định cao). Ngay khi bổ sung kết quả học tập Học kỳ 1, tất cả các độ đo tăng vọt trên tập Test: Accuracy tăng <strong>+11,19% lên 71,07%</strong>, Macro-F1 tăng <strong>+0,1060 lên 0,6613</strong> và Dropout F1 tăng <strong>+0,1044 lên 0,7212</strong>. Điều này khẳng định tín hiệu học tập trong học kỳ đầu tiên là yếu tố quyết định để hệ thống cảnh báo sớm hoạt động tin cậy. Tuy nhiên, lớp <code>Enrolled</code> mới đạt Precision 0,4070 / Recall 0,5094 / F1 <strong>0,4525</strong> — là động lực trực tiếp cho cải tiến ở Mục 1.
+  </p>
+
+  <h3>4.2. Kết quả Mục 1 — Tạo đặc trưng mới (Feature Engineering) &amp; Xử lý mất cân bằng lớp</h3>
+  <p>
+    Để khắc phục điểm nghẽn ở lớp thiểu số <code>Enrolled</code> và cung cấp tín hiệu tỷ lệ mang tính chuẩn hóa học vụ cho mô hình, nhóm thực hiện thử nghiệm loại trừ (<em>ablation</em>) trên 5-fold CV với 02 bộ đặc trưng mới: <code>sem1_core_ratios</code> (32 biến: thêm <code>sem1_pass_rate</code>, <code>sem1_eval_rate</code>) và <code>sem1_extended_ratios</code> (35 biến: thêm <code>sem1_approval_per_eval</code>, <code>sem1_failed_units</code>, <code>sem1_no_eval_rate</code>).
+  </p>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th class="left">Mô hình</th>
+        <th class="left">Cấu hình đặc trưng</th>
+        <th>Số biến</th>
+        <th>CV Macro-F1 (Mean &plusmn; Std)</th>
+        <th>CV Enrolled F1</th>
+        <th>CV Dropout Recall</th>
+        <th>CV Accuracy</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="left" rowspan="3"><strong>Random Forest</strong><br><em>(Tuned Progress Config)</em></td>
+        <td class="left"><code>raw_sem1</code> (Gốc)</td>
+        <td>30</td>
+        <td>0,6873 &plusmn; 0,0235</td>
+        <td>0,4999 &plusmn; 0,0425</td>
+        <td>0,7044</td>
+        <td>72,96%</td>
+      </tr>
+      <tr>
+        <td class="left"><code>sem1_core_ratios</code> (+2 tỷ lệ chính)</td>
+        <td>32</td>
+        <td>0,6897 &plusmn; 0,0231</td>
+        <td>0,4983 &plusmn; 0,0421</td>
+        <td>0,7115</td>
+        <td>73,27%</td>
+      </tr>
+      <tr class="highlight">
+        <td class="left"><code>sem1_extended_ratios</code> (+5 biến mở rộng)</td>
+        <td>35</td>
+        <td><strong>0,6964 &plusmn; 0,0212</strong></td>
+        <td><strong>0,5070 &plusmn; 0,0375</strong></td>
+        <td><strong>0,7159</strong></td>
+        <td><strong>73,89%</strong></td>
+      </tr>
+      <tr>
+        <td class="left" rowspan="3"><strong>Logistic Regression</strong></td>
+        <td class="left"><code>raw_sem1</code></td>
+        <td>30</td>
+        <td>0,6788 &plusmn; 0,0208</td>
+        <td>0,4749 &plusmn; 0,0404</td>
+        <td>0,7062</td>
+        <td>72,25%</td>
+      </tr>
+      <tr>
+        <td class="left"><code>sem1_core_ratios</code></td>
+        <td>32</td>
+        <td>0,6821 &plusmn; 0,0216</td>
+        <td><strong>0,4818 &plusmn; 0,0449</strong></td>
+        <td>0,7097</td>
+        <td>72,45%</td>
+      </tr>
+      <tr>
+        <td class="left"><code>sem1_extended_ratios</code></td>
+        <td>35</td>
+        <td><strong>0,6823 &plusmn; 0,0202</strong></td>
+        <td>0,4813 &plusmn; 0,0441</td>
+        <td><strong>0,7115</strong></td>
+        <td>72,45%</td>
+      </tr>
+      <tr>
+        <td class="left" rowspan="3"><strong>Decision Tree</strong></td>
+        <td class="left"><code>raw_sem1</code></td>
+        <td>30</td>
+        <td>0,6128 &plusmn; 0,0198</td>
+        <td>0,4051 &plusmn; 0,0388</td>
+        <td>0,6377</td>
+        <td>65,02%</td>
+      </tr>
+      <tr>
+        <td class="left"><code>sem1_core_ratios</code></td>
+        <td>32</td>
+        <td><strong>0,6271 &plusmn; 0,0170</strong></td>
+        <td><strong>0,4212 &plusmn; 0,0294</strong></td>
+        <td>0,6446</td>
+        <td><strong>66,60%</strong></td>
+      </tr>
+      <tr>
+        <td class="left"><code>sem1_extended_ratios</code></td>
+        <td>35</td>
+        <td>0,6181 &plusmn; 0,0074</td>
+        <td>0,4106 &plusmn; 0,0196</td>
+        <td><strong>0,6447</strong></td>
+        <td>65,64%</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    Tiếp theo, trên cấu hình tốt nhất <code>sem1_extended_ratios</code> (35 đặc trưng), nhóm thử nghiệm 14 chiến lược xử lý mất cân bằng lớp hoàn toàn bên trong các fold CV (từ không xử lý <code>CW=None</code>, các mức trọng số lớp tùy chỉnh cho đến <code>SMOTE</code> và <code>BorderlineSMOTE</code>). Bảng dưới tổng hợp các chiến lược tiêu biểu trên CV và kết quả đánh giá cuối cùng trên tập Hold-out Test:
+  </p>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th class="left">Chiến lược xử lý mất cân bằng (5-Fold CV trên <code>sem1_extended_ratios</code>)</th>
+        <th>Dùng SMOTE</th>
+        <th>CV Macro-F1</th>
+        <th>CV Enrolled F1</th>
+        <th>CV Dropout Recall</th>
+        <th>CV Accuracy</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="highlight">
+        <td class="left"><code>CW_Drop1.5_Enr2.5</code> (Trọng số Dropout 1,5; Enrolled 2,5)</td>
+        <td>Không</td>
+        <td><strong>0,6971 &plusmn; 0,0191</strong></td>
+        <td>0,4983</td>
+        <td>0,7255</td>
+        <td>74,40%</td>
+      </tr>
+      <tr>
+        <td class="left"><code>CW_balanced</code> (Baseline trọng số nghịch đảo tần suất)</td>
+        <td>Không</td>
+        <td>0,6964 &plusmn; 0,0212</td>
+        <td><strong>0,5070</strong></td>
+        <td>0,7159</td>
+        <td>73,89%</td>
+      </tr>
+      <tr>
+        <td class="left"><code>SMOTE_Enrolled_only</code> (Sinh mẫu cho lớp thiểu số <code>Enrolled</code>)</td>
+        <td>Có</td>
+        <td>0,6867 &plusmn; 0,0163</td>
+        <td>0,4703</td>
+        <td>0,6992</td>
+        <td>74,37%</td>
+      </tr>
+      <tr>
+        <td class="left"><code>BorderlineSMOTE (k=5)</code></td>
+        <td>Có</td>
+        <td>0,6852 &plusmn; 0,0206</td>
+        <td>0,4528</td>
+        <td><strong>0,7616</strong></td>
+        <td><strong>74,94%</strong></td>
+      </tr>
+      <tr>
+        <td class="left"><code>SMOTE_auto (k=5)</code></td>
+        <td>Có</td>
+        <td>0,6835 &plusmn; 0,0221</td>
+        <td>0,4539</td>
+        <td>0,7379</td>
+        <td>74,57%</td>
+      </tr>
+      <tr>
+        <td class="left"><code>No_Handling (CW=None)</code> (Không xử lý mất cân bằng)</td>
+        <td>Không</td>
+        <td>0,6181 &plusmn; 0,0180</td>
+        <td>0,2618</td>
+        <td>0,7687</td>
+        <td>73,89%</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th class="left">Thực nghiệm trên tập Hold-out Test (885 mẫu)</th>
+        <th>Test Acc</th>
+        <th>Balanced Acc</th>
+        <th>Macro-F1</th>
+        <th>Dropout Recall</th>
+        <th>Dropout F1</th>
+        <th>Enrolled F1</th>
+        <th>Graduate F1</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="left">Baseline (<code>Raw Sem1 + CW_balanced</code>)</td>
+        <td>69,94%</td>
+        <td>66,01%</td>
+        <td>0,6535</td>
+        <td>67,61%</td>
+        <td>0,7072</td>
+        <td>0,4492</td>
+        <td>0,8042</td>
+      </tr>
+      <tr>
+        <td class="left">FE only (<code>sem1_extended_ratios + CW_balanced</code>)</td>
+        <td>71,98%</td>
+        <td><strong>68,48%</strong></td>
+        <td>0,6769</td>
+        <td>69,01%</td>
+        <td>0,7368</td>
+        <td><strong>0,4752</strong></td>
+        <td>0,8187</td>
+      </tr>
+      <tr>
+        <td class="left">FE + Best SMOTE (<code>SMOTE_Enrolled_only</code>)</td>
+        <td><strong>73,11%</strong></td>
+        <td>67,45%</td>
+        <td>0,6757</td>
+        <td>67,61%</td>
+        <td>0,7413</td>
+        <td>0,4540</td>
+        <td><strong>0,8319</strong></td>
+      </tr>
+      <tr class="highlight">
+        <td class="left">FE + Best Class Weight (<code>CW_Drop1.5_Enr2.5</code>)</td>
+        <td>72,88%</td>
+        <td>68,40%</td>
+        <td><strong>0,6801</strong></td>
+        <td><strong>70,07%</strong></td>
+        <td><strong>0,7453</strong></td>
+        <td>0,4670</td>
+        <td>0,8280</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="two-col">
+    <div class="fig-box">
+      <img src="../artifacts/step1/fe_ablation_cv.png" alt="FE Ablation CV">
+      <div class="fig-caption">Hình 4.3: Ảnh hưởng của các nhóm đặc trưng tỷ lệ HK1 trên 5-fold CV.</div>
+    </div>
+    <div class="fig-box">
+      <img src="../artifacts/step1/holdout_before_after.png" alt="Holdout Before After">
+      <div class="fig-caption">Hình 4.4: Hiệu năng Hold-out Test trước và sau Feature Engineering + xử lý mất cân bằng.</div>
+    </div>
+  </div>
+
+  <p>
+    <strong>Phân tích nguyên nhân:</strong> (1) Khi không xử lý mất cân bằng (<code>CW=None</code>), lớp <code>Enrolled</code> bị suy sụp chỉ còn F1 = <strong>0,2618</strong>; điều này khẳng định việc dùng trọng số lớp hoặc lấy mẫu lại là bắt buộc. (2) Kỹ thuật tạo đặc trưng tỷ lệ <code>sem1_extended_ratios</code> giúp tăng đồng loạt cả <code>Macro-F1</code> (0,6535 &rarr; 0,6769), <code>Dropout F1</code> (0,7072 &rarr; 0,7368) và đẩy <code>Enrolled F1</code> lên <strong>0,4752</strong>. (3) Trên không gian đặc trưng có nhiều biến One-Hot nhị phân thưa, việc điều chỉnh trọng số lớp trực tiếp (<code>CW_Drop1.5_Enr2.5</code>) đạt <strong>Macro-F1 cao nhất (0,6801)</strong> và <strong>Dropout Recall tốt nhất (70,07%)</strong>, nhỉnh hơn SMOTE vì nội suy tuyến tính của SMOTE dễ tạo mẫu giả nằm giao thoa giữa hai ranh giới <code>Dropout</code> và <code>Graduate</code>.
+  </p>
+
+  <h3>4.3. Kết quả Mục 2 — Tinh chỉnh toàn diện &amp; Đối sánh công bằng các thuật toán</h3>
+  <p>
+    Để loại bỏ thiên lệch so sánh ở Báo cáo tiến độ, nhóm thực hiện tinh chỉnh siêu tham số đầy đủ cho cả <strong>Logistic Regression</strong> (24 cấu hình), <strong>Decision Tree</strong> (48 cấu hình, gồm cắt tỉa <code>ccp_alpha</code>) và <strong>Random Forest</strong> (24 cấu hình) trên cùng giao thức 5-fold Stratified CV ở cả hai kịch bản: trước hết trên <strong>bộ đặc trưng gốc (24 / 30 biến)</strong>, sau đó kiểm chứng thêm khi <strong>đồng bộ +2 biến tỷ lệ HK1 cốt lõi từ Mục 1</strong> (<code>--fe-mode core</code>, 32 biến).
+  </p>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th class="left">Kịch bản</th>
+        <th class="left">Thuật toán</th>
+        <th>CV Macro-F1 (Untuned &rarr; Tuned)</th>
+        <th>Test Acc (Tuned)</th>
+        <th>Test Macro-F1</th>
+        <th>Dropout Recall</th>
+        <th>Dropout F1</th>
+        <th>Enrolled F1</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="sub-highlight">
+        <td class="left" rowspan="3"><strong>Admission-only</strong><br><em>(24 biến gốc)</em></td>
+        <td class="left"><strong>Random Forest</strong></td>
+        <td>0,5235 &rarr; <strong>0,5826</strong> (&plusmn;0,0061)</td>
+        <td><strong>59,89%</strong></td>
+        <td><strong>0,5553</strong></td>
+        <td><strong>60,92%</strong></td>
+        <td>0,6168</td>
+        <td>0,3621</td>
+      </tr>
+      <tr>
+        <td class="left"><strong>Logistic Regression</strong></td>
+        <td>0,5671 &rarr; 0,5718 (&plusmn;0,0173)</td>
+        <td>57,74%</td>
+        <td>0,5550</td>
+        <td>57,75%</td>
+        <td><strong>0,6272</strong></td>
+        <td><strong>0,3909</strong></td>
+      </tr>
+      <tr>
+        <td class="left"><strong>Decision Tree</strong></td>
+        <td>0,5065 &rarr; 0,5237 (&plusmn;0,0212)</td>
+        <td>59,55%</td>
+        <td>0,4996</td>
+        <td>54,58%</td>
+        <td>0,5678</td>
+        <td>0,2267</td>
+      </tr>
+      <tr class="highlight">
+        <td class="left" rowspan="3"><strong>Semester-1</strong><br><em>(30 biến gốc)</em></td>
+        <td class="left"><strong>Random Forest</strong></td>
+        <td>0,6277 &rarr; <strong>0,6899</strong> (&plusmn;0,0221)</td>
+        <td><strong>71,07%</strong></td>
+        <td><strong>0,6613</strong></td>
+        <td><strong>68,31%</strong></td>
+        <td><strong>0,7212</strong></td>
+        <td>0,4525</td>
+      </tr>
+      <tr>
+        <td class="left"><strong>Logistic Regression</strong></td>
+        <td>0,6788 &rarr; 0,6844 (&plusmn;0,0192)</td>
+        <td>69,60%</td>
+        <td>0,6602</td>
+        <td>65,14%</td>
+        <td>0,7171</td>
+        <td><strong>0,4675</strong></td>
+      </tr>
+      <tr>
+        <td class="left"><strong>Decision Tree</strong></td>
+        <td>0,6128 &rarr; 0,6389 (&plusmn;0,0189)</td>
+        <td>65,88%</td>
+        <td>0,6261</td>
+        <td>60,56%</td>
+        <td>0,6853</td>
+        <td>0,4253</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th class="left">Đồng bộ Mục 1 (<code>--fe-mode core</code>: 32 biến HK1)</th>
+        <th>CV Macro-F1 (Untuned &rarr; Tuned)</th>
+        <th>Test Acc</th>
+        <th>Test Macro-F1</th>
+        <th>Dropout Recall</th>
+        <th>Dropout F1</th>
+        <th>Enrolled F1</th>
+        <th class="left">Cấu hình siêu tham số tối ưu (<code>best_params</code>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="highlight">
+        <td class="left"><strong>Random Forest</strong></td>
+        <td>0,6505 &rarr; <strong>0,6972</strong></td>
+        <td><strong>71,86%</strong></td>
+        <td><strong>0,6690</strong></td>
+        <td><strong>68,66%</strong></td>
+        <td><strong>0,7263</strong></td>
+        <td>0,4586</td>
+        <td class="left"><code>n_estimators=200, min_samples_leaf=2, min_samples_split=2, max_features="sqrt", max_depth=None, class_weight="balanced"</code></td>
+      </tr>
+      <tr>
+        <td class="left"><strong>Logistic Regression</strong></td>
+        <td>0,6821 &rarr; 0,6840</td>
+        <td>70,17%</td>
+        <td>0,6605</td>
+        <td>67,61%</td>
+        <td>0,7245</td>
+        <td><strong>0,4588</strong></td>
+        <td class="left"><code>C=0,5, penalty="l2", class_weight="balanced"</code> <em>(trên 30 biến gốc: <code>C=0,5, penalty="l1"</code>)</em></td>
+      </tr>
+      <tr>
+        <td class="left"><strong>Decision Tree</strong></td>
+        <td>0,6271 &rarr; 0,6460</td>
+        <td>65,88%</td>
+        <td>0,6273</td>
+        <td>59,86%</td>
+        <td>0,6800</td>
+        <td>0,4208</td>
+        <td class="left"><code>max_depth=6, min_samples_leaf=2, min_samples_split=10, criterion="gini", ccp_alpha=0,0, class_weight="balanced"</code> <em>(Admission gốc: <code>ccp_alpha=0,001</code>)</em></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="two-col">
+    <div class="fig-box">
+      <img src="../artifacts/model_comparison_tuned.png" alt="So sánh Tuned bộ gốc">
+      <div class="fig-caption">Hình 4.5: Đối sánh Untuned vs. Tuned trên tập đặc trưng gốc (24 / 30 biến).</div>
+    </div>
+    <div class="fig-box">
+      <img src="../artifacts/step2_fe_core/model_comparison_tuned.png" alt="So sánh Tuned + FE cốt lõi">
+      <div class="fig-caption">Hình 4.6: Đối sánh khi đồng bộ +2 biến tỷ lệ HK1 từ Mục 1 (<code>--fe-mode core</code>, 32 biến).</div>
+    </div>
+  </div>
+
+  <ul>
+    <li><strong>Random Forest khẳng định vị thế dẫn đầu:</strong> Sau khi tinh chỉnh công bằng cả 3 thuật toán, Random Forest vẫn đứng #1 trên cả CV lẫn Hold-out Test ở cả hai kịch bản. Khi ghép thêm 2 biến tỷ lệ HK1 từ Mục 1, CV Macro-F1 tăng từ <strong>0,6899 &rarr; 0,6972</strong> và Test Macro-F1 tăng từ <strong>0,6613 &rarr; 0,6690</strong> (Test Accuracy <strong>71,86%</strong>).</li>
+    <li><strong>Hiệu quả của điều chuẩn trên Logistic Regression:</strong> Việc tinh chỉnh <code>C=0,5</code> (với chuẩn <i>L</i><sub>1</sub> trên 30 biến gốc giúp lọc cột nhiễu One-Hot, và chuẩn <i>L</i><sub>2</sub> trên 32 biến khi có các biến tỷ lệ tương quan) giúp Logistic Regression đạt hiệu năng bám cực sát Random Forest (Test Macro-F1 0,6602–0,6605) và đạt điểm F1 lớp <code>Enrolled</code> cao tương đương/nhỉnh hơn nhẹ (0,4675).</li>
+    <li><strong>Vai trò của ràng buộc độ sâu và cắt tỉa trên Decision Tree:</strong> Tinh chỉnh <code>max_depth</code> (6–16), <code>min_samples_leaf</code> và <code>ccp_alpha</code> (0,001 ở kịch bản Admission-only) giúp Decision Tree cải thiện CV Macro-F1 thêm +0,017 đến +0,026 và giảm dao động giữa các fold, nhưng một cây đơn vẫn thấp hơn Random Forest khoảng <strong>0,04–0,05 Macro-F1</strong> do khả năng tổng quát hạn chế hơn phương pháp tập hợp.</li>
+  </ul>
+
+  <h3>4.4. Kết quả Mục 3 — Tối ưu ngưỡng cảnh báo (Threshold Tuning) &amp; Phân tích lỗi</h3>
+  <div class="placeholder-box">
+    <div class="placeholder-header">
+      <span class="placeholder-badge">Chờ cập nhật số liệu từ Mục 3</span>
+      <span class="placeholder-owner">Phụ trách: Quốc Khánh, Hoàng Minh</span>
+    </div>
+    <p>
+      <strong>Nội dung cần điền sau khi hoàn tất Mục 3:</strong> Kết quả phân tích đường cong <em>Precision–Recall</em> của lớp <code>Dropout</code> trên xác suất Cross-Validation của tập Train và lựa chọn ngưỡng cảnh báo &tau;<sup>*</sup> (thay cho ngưỡng <code>argmax</code> mặc định) nhằm đưa <strong>Dropout Recall lên &ge; 75–80%</strong>.
+    </p>
+    <table class="data-table" style="margin-top: 6px; margin-bottom: 6px;">
+      <thead>
+        <tr>
+          <th class="left">Cơ chế quyết định nhãn</th>
+          <th>Ngưỡng P(Dropout)</th>
+          <th>Dropout Recall</th>
+          <th>Dropout Precision</th>
+          <th>Dropout F1</th>
+          <th>Macro-F1</th>
+          <th>Số ca bỏ sót (FN)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="left">Mặc định (<code>argmax</code>)</td>
+          <td>—</td>
+          <td>[Điền %]</td>
+          <td>[Điền]</td>
+          <td>[Điền]</td>
+          <td>[Điền]</td>
+          <td>[Điền số SV]</td>
+        </tr>
+        <tr>
+          <td class="left">Ngưỡng cảnh báo tối ưu &tau;<sup>*</sup></td>
+          <td>[Điền &tau;<sup>*</sup>]</td>
+          <td><strong>[&ge; 75–80%]</strong></td>
+          <td>[Điền]</td>
+          <td>[Điền]</td>
+          <td>[Điền]</td>
+          <td>[Điền số SV]</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="placeholder-img-slot">
+      [CHỜ CHÈN HÌNH: Đường cong Precision–Recall lớp Dropout &amp; So sánh Ma trận nhầm lẫn trước/sau tối ưu ngưỡng]
+    </div>
+    <p style="margin-top: 6px; margin-bottom: 0;">
+      <strong>Phân tích lỗi (Error Analysis):</strong> <em>[Điền thống kê đặc trưng của nhóm sinh viên bị dự đoán nhầm False Negatives — thực tế bỏ học nhưng bị mô hình gán Enrolled/Graduate — và sự nhầm lẫn giữa cặp Enrolled &harr; Graduate/Dropout].</em>
+    </p>
+  </div>
+
+  <h3>4.5. Giải thích mô hình bằng Permutation Feature Importance</h3>
+  <div class="two-col">
+    <div class="fig-box">
+      <img src="../artifacts/permutation_importance_semester1.png" alt="Permutation Importance gốc">
+      <div class="fig-caption">Hình 4.7: Top 20 đặc trưng quan trọng nhất trên mô hình gốc (30 biến).</div>
+    </div>
+    <div class="fig-box">
+      <img src="../artifacts/step1/fe_permutation_importance.png" alt="Permutation Importance sau FE">
+      <div class="fig-caption">Hình 4.8: Top đặc trưng sau khi bổ sung biến tỷ lệ HK1 và điều chỉnh Class Weight.</div>
+    </div>
+  </div>
+  <p>
+    Phân tích <em>Permutation Importance</em> (lặp 10 lần trên tập Test theo mức giảm <code>f1_macro</code>) trên các biến gốc cho thấy 5 yếu tố quyết định nhất gồm: <code>Curricular units 1st sem (approved)</code> (0,0819), <code>Tuition fees up to date</code> (0,0503), <code>Curricular units 1st sem (grade)</code> (0,0265), <code>Curricular units 1st sem (evaluations)</code> (0,0196) và <code>Course</code> (0,0151). Sau khi thực hiện Feature Engineering ở Mục 1, các biến tỷ lệ mới tạo lập tức vươn lên nhóm dẫn đầu như <code>sem1_pass_rate</code> (xếp #2, 0,0126), <code>sem1_approval_per_eval</code> (#4, 0,0061) và <code>sem1_eval_rate</code> (#7, 0,0039) bên cạnh tín hiệu tài chính (<code>Tuition fees up to date</code> #1, <code>Scholarship holder</code> #3). Điều này xác nhận mô hình đưa ra cảnh báo dựa trên đúng hai quy luật thực tiễn cốt lõi: <strong>tiến độ tích lũy tín chỉ HK1</strong> và <strong>áp lực học phí/tài chính</strong>.
+  </p>
+
+  <!-- ==================== CHƯƠNG 5 ==================== -->
+  <h2>Chương 5. Hệ thống hỗ trợ quyết định trên Streamlit</h2>
+  <p>
+    Nhóm đã xây dựng ứng dụng web tại <code>app/app.py</code> kết nối trực tiếp với pipeline huấn luyện hoàn chỉnh (<code>artifacts/student_dropout_semester1_rf.joblib</code>) và siêu dữ liệu (<code>artifacts/metrics_and_metadata.json</code>), khởi chạy bằng lệnh <code>streamlit run app/app.py</code>. Do toàn bộ bước tiền xử lý (<code>SimpleImputer</code>, <code>StandardScaler</code>, <code>OneHotEncoder</code>) được đóng gói bên trong pipeline, giao diện đọc tự động danh sách đặc trưng, giá trị mặc định và danh mục hợp lệ trực tiếp từ mô hình đã fit.
+  </p>
+  <ul>
+    <li><strong>Phân hệ 1 — Dự đoán từng sinh viên (Single student):</strong> Tổ chức biểu mẫu nhập liệu thành 3 nhóm trực quan (<em>Thông tin đầu vào &amp; gia đình</em>, <em>Kết quả học tập HK1</em>, <em>Bối cảnh kinh tế</em>), xuất nhãn dự đoán cùng biểu đồ cột xác suất 3 lớp <code>Dropout / Enrolled / Graduate</code>.</li>
+    <li><strong>Phân hệ 2 — Dự đoán hàng loạt (Batch CSV):</strong> Cung cấp nút tải tệp CSV mẫu chuẩn cấu trúc, cho phép cố vấn học tập tải lên danh sách cả lớp/khóa để suy diễn hàng loạt và tải xuống kết quả kèm xác suất từng lớp.</li>
+    <li><strong>Phân hệ 3 — Báo cáo mô hình (Model report):</strong> Hiển thị nguồn dữ liệu, cấu hình huấn luyện, các chỉ số đánh giá trên tập Test và các biểu đồ phân tích trực quan.</li>
+  </ul>
+
+  <div class="placeholder-box">
+    <div class="placeholder-header">
+      <span class="placeholder-badge">Chờ cập nhật từ Mục 4</span>
+      <span class="placeholder-owner">Phụ trách: Cả nhóm (Nâng cấp Streamlit &amp; Kịch bản demo)</span>
+    </div>
+    <p>
+      <strong>Tính năng nâng cấp cần bổ sung &amp; minh họa:</strong> Phân tầng và bộ lọc danh sách sinh viên theo mức độ rủi ro (<strong>Cao / Trung bình / Thấp</strong>) dựa trên xác suất <code>prob_Dropout</code> và ngưỡng cảnh báo tối ưu &tau;<sup>*</sup> trên tab Batch CSV.
+    </p>
+    <div class="placeholder-img-slot">
+      [CHỜ CHÈN ẢNH CHỤP MÀN HÌNH STREAMLIT: (1) Dự đoán đơn lẻ + xác suất rủi ro &amp; (2) Bảng Batch CSV đã lọc theo mức độ rủi ro Cao / Trung bình / Thấp]
+    </div>
+  </div>
+
+  <!-- ==================== CHƯƠNG 6 ==================== -->
+  <h2>Chương 6. Khó khăn, Giải pháp và Hạn chế</h2>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th class="left" style="width: 28%;">Khó khăn kỹ thuật gặp phải</th>
+        <th class="left" style="width: 44%;">Giải pháp đã triển khai</th>
+        <th class="left" style="width: 28%;">Hiệu quả đạt được</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="left">18 cột phân loại mã hóa bằng số nguyên dễ gây hiểu nhầm có thứ tự số học</td>
+        <td class="left">Tách rõ danh sách <code>CATEGORICAL_COLUMNS</code> và áp dụng <code>OneHotEncoder(handle_unknown="ignore")</code> trong <code>ColumnTransformer</code>.</td>
+        <td class="left">Loại bỏ quan hệ thứ tự giả, xử lý an toàn mã lạ khi suy diễn.</td>
+      </tr>
+      <tr>
+        <td class="left">Mất cân bằng lớp (<code>Enrolled</code> 17,95%) làm mô hình thiên lệch về <code>Graduate</code></td>
+        <td class="left">Chọn <strong>Macro-F1</strong> &amp; <strong>Dropout Recall</strong> làm thước đo chính; thử nghiệm <code>SMOTE</code> trong <code>ImbPipeline</code> và tinh chỉnh <code>class_weight</code>.</td>
+        <td class="left">Nâng Test Macro-F1 từ 0,6535 lên <strong>0,6801</strong>; tránh sụp đổ lớp thiểu số.</td>
+      </tr>
+      <tr>
+        <td class="left">Nguy cơ rò rỉ dữ liệu tương lai từ HK2 hoặc rò rỉ biến FE sang kịch bản nhập học</td>
+        <td class="left">Loại bỏ toàn bộ biến HK2; tạo danh sách cột <code>admission</code> trước khi thêm biến <code>sem1_*</code>; mọi scaler/SMOTE chỉ fit trong fold Train.</td>
+        <td class="left">Kết quả <code>admission</code> giữ nguyên tuyệt đối, đánh giá khách quan.</td>
+      </tr>
+      <tr>
+        <td class="left">Đánh đổi độ nhạy (Recall) và độ chính xác (Precision) trong cảnh báo bỏ học</td>
+        <td class="left">Kết hợp tinh chỉnh toàn diện ở Mục 2 và tối ưu ngưỡng &tau;<sup>*</sup> trên đường cong Precision–Recall ở Mục 3.</td>
+        <td class="left">Phù hợp bài toán sàng lọc rủi ro mà không bỏ sót sinh viên yếu thế.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    <strong>Hạn chế hiện tại và hướng phát triển:</strong> Bộ dữ liệu gốc thu thập từ một cơ sở giáo dục đại học tại Bồ Đào Nha nên cần hiệu chỉnh (<em>re-calibrate</em>) nếu áp dụng sang quy chế tín chỉ của các trường đại học tại Việt Nam. Ngoài ra, dữ liệu chưa bao gồm thông tin hành vi học tập theo tuần (chuyên cần, tương tác trên hệ thống LMS); việc bổ sung các chuỗi thời gian này trong tương lai sẽ giúp đẩy thời điểm cảnh báo sớm hơn nữa ngay giữa Học kỳ 1.
+  </p>
+
+  <!-- ==================== CHƯƠNG 7 ==================== -->
+  <h2>Chương 7. Kết luận, Phân công đóng góp và Tài liệu tham khảo</h2>
+
+  <h3>7.1. Kết luận chung</h3>
+  <p>
+    Đề tài đã xây dựng thành công một hệ thống học máy cảnh báo sớm nguy cơ bỏ học hoàn chỉnh từ khâu tiền xử lý, thiết kế kịch bản chống rò rỉ, tạo đặc trưng học vụ, xử lý mất cân bằng lớp, tinh chỉnh công bằng các thuật toán đến triển khai ứng dụng Streamlit. Kết quả thực nghiệm trên 4.424 sinh viên trả lời rõ ràng câu hỏi nghiên cứu: <strong>dữ liệu kết quả học tập Học kỳ 1 là tín hiệu then chốt</strong>, giúp nâng độ chính xác dự đoán thêm +11,19% (từ 59,89% lên 71,07% ở mô hình gốc và đạt <strong>72,88%</strong> / Macro-F1 <strong>0,6801</strong> sau khi kết hợp Feature Engineering và trọng số lớp). Sau đối sánh công bằng giữa Logistic Regression, Decision Tree và Random Forest, <strong>Random Forest</strong> đạt hiệu năng ổn định và toàn diện nhất, trong khi Logistic Regression điều chuẩn <i>L</i><sub>1</sub>/<i>L</i><sub>2</sub> là lựa chọn thay thế nhẹ với độ chính xác tiệm cận.
+  </p>
+
+  <div class="callout callout-green">
+    <strong>Cam kết tính nhất quán:</strong> Toàn bộ nội dung trong Báo cáo cuối kỳ giữ <strong>nhất quán tuyệt đối</strong> với Đề xuất đề tài và Báo cáo tiến độ về bài toán phân loại 3 lớp <code>Dropout / Enrolled / Graduate</code>, bộ dữ liệu UCI 4.424 sinh viên, 3 thuật toán so sánh chính (Logistic Regression / Decision Tree / Random Forest), phân tích tác động Học kỳ 1 và ứng dụng Streamlit.
+  </div>
+
+  <h3>7.2. Phân công công việc và đóng góp của các thành viên</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 6%;">STT</th>
+        <th class="left" style="width: 24%;">Họ và tên (MSSV)</th>
+        <th class="left" style="width: 52%;">Nhiệm vụ đảm nhận chính</th>
+        <th style="width: 18%;">Trạng thái</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td class="left"><strong>Lương Quốc Khánh</strong> (20235754)</td>
+        <td class="left">Nhóm trưởng; Pipeline chuẩn (<code>train_student_dropout.py</code>, notebook), Streamlit demo, đồng phụ trách Mục 1 (FE/SMOTE) &amp; Mục 3 (Threshold Tuning).</td>
+        <td><span class="badge badge-green">Đang hoàn thiện Mục 3</span></td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td class="left"><strong>Nguyễn Tuấn Thành</strong> (20235833)</td>
+        <td class="left">Báo cáo tiến độ; Thực nghiệm Mục 1 (<code>experiments_step1_fe_imbalance.py</code>: Feature Engineering HK1 &amp; SMOTE/Class Weight).</td>
+        <td><span class="badge badge-green">Đã merge main</span></td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td class="left"><strong>Nguyễn Trọng Hoàng</strong> (20235725)</td>
+        <td class="left">Thực nghiệm Mục 2 (<code>tune_models_comparison.py</code>: Tinh chỉnh LR, DT, RF &amp; đồng bộ biến HK1 <code>--fe-mode</code>); Biên soạn Báo cáo cuối kỳ.</td>
+        <td><span class="badge badge-green">Đã merge main</span></td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td class="left"><strong>Cao Anh</strong> (20235636)</td>
+        <td class="left">Phối hợp thực nghiệm Mục 2 (Tinh chỉnh &amp; đối sánh thuật toán), tổng hợp slide thuyết trình 12 phút.</td>
+        <td><span class="badge badge-blue">Hoàn thiện slide</span></td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td class="left"><strong>Đặng Hoàng Minh</strong> (20235777)</td>
+        <td class="left">Phối hợp thực nghiệm Mục 3 (Đường cong Precision–Recall &amp; Phân tích lỗi False Negatives) và chuẩn bị kịch bản demo trực tiếp.</td>
+        <td><span class="badge badge-amber">Đang triển khai</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>7.3. Tài liệu tham khảo</h3>
+  <ol style="font-size: 8.8pt;">
+    <li>Realinho, V., Machado, J., Baptista, L., &amp; Martins, M. V. (2022). <em>Predicting Student Dropout and Academic Success</em>. Data, 7(11), 146. UCI Machine Learning Repository (Dataset ID: 697).</li>
+    <li>Pedregosa, F., et al. (2011). <em>Scikit-learn: Machine Learning in Python</em>. Journal of Machine Learning Research, 12, 2825–2830.</li>
+    <li>Lemaître, G., Nogueira, F., &amp; Aridas, C. K. (2017). <em>Imbalanced-learn: A Python Toolbox to Tackle the Curse of Imbalanced Datasets in Machine Learning</em>. JMLR, 18(17), 1–5.</li>
+    <li>Chawla, N. V., Bowyer, K. W., Hall, L. O., &amp; Kegelmeyer, W. P. (2002). <em>SMOTE: Synthetic Minority Over-sampling Technique</em>. Journal of Artificial Intelligence Research, 16, 321–357.</li>
+    <li>Streamlit Inc. <em>Streamlit Documentation — Build and Share Data Apps</em>. <a href="https://docs.streamlit.io" style="color:#1d4ed8;">https://docs.streamlit.io</a>.</li>
+  </ol>
+
+</body>
+</html>
