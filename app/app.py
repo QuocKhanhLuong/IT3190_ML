@@ -1,5 +1,6 @@
 """Run with python -m streamlit run app/app.py from the project root."""
 
+import csv
 import hashlib
 import io
 import json
@@ -69,9 +70,15 @@ def parse_csv(raw):
     try:
         header = raw.splitlines()[0]
         sep = ";" if header.count(b";") > header.count(b",") else ","
+        # pandas automatically renames duplicate headers, masking ambiguous inputs.
+        names = [name.strip() for name in next(csv.reader([header.decode("utf-8-sig")], delimiter=sep))]
         frame = pd.read_csv(io.BytesIO(raw), sep=sep, encoding="utf-8-sig", dtype={"student_id": str})
-    except (ValueError, UnicodeError, pd.errors.ParserError) as exc:
+    except (ValueError, UnicodeError, csv.Error, pd.errors.ParserError) as exc:
         raise ValueError("Không đọc được CSV. Hãy kiểm tra định dạng và mã hóa UTF-8.") from exc
+    if len(set(names)) != len(names):
+        raise ValueError("Tên cột bị trùng.")
+    if not isinstance(frame.index, pd.RangeIndex):
+        raise ValueError("Số trường dữ liệu trong dòng không khớp với tiêu đề CSV.")
     frame.columns = frame.columns.str.strip()
     return frame
 
